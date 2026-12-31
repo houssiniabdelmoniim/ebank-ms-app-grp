@@ -1,12 +1,19 @@
 package org.example.dataanalyticsservice.streams;
 
 import org.apache.kafka.common.serialization.Serdes;
+import org.apache.kafka.common.utils.Bytes;
 import org.apache.kafka.streams.StreamsBuilder;
 import org.apache.kafka.streams.kstream.Consumed;
-import org.apache.kafka.streams.kstream.KStream;
+import org.apache.kafka.streams.kstream.Grouped;
+import org.apache.kafka.streams.kstream.KTable;
+import org.apache.kafka.streams.kstream.Materialized;
+import org.apache.kafka.streams.state.KeyValueStore;
+import org.example.dataanalyticsservice.model.CreditEvent;
+import org.example.dataanalyticsservice.model.CreditState;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.annotation.EnableKafkaStreams;
+import org.springframework.kafka.support.serializer.JacksonJsonSerde;
 
 import java.util.List;
 
@@ -14,15 +21,26 @@ import java.util.List;
 @EnableKafkaStreams
 public class CreditStreamsTopology {
 
+    public static final String STORE = "credits-store";
+
     @Bean
-    public KStream<String, String> creditEvents(StreamsBuilder builder) {
-        KStream<String, String> events = builder.stream(
-                List.of("credit-requested", "credit-decided"),
-                Consumed.with(Serdes.String(), Serdes.String()));
+    public KTable<String, CreditState> creditStates(StreamsBuilder builder) {
+        var eventSerde = new JacksonJsonSerde<>(CreditEvent.class);
+        var stateSerde = new JacksonJsonSerde<>(CreditState.class);
 
-        events.foreach((key, value) ->
-                System.out.println("Received: key=" + key + " value=" + value));
+        KTable<String, CreditState> states = builder
+                .stream(List.of("credit-requested", "credit-decided"),
+                        Consumed.with(Serdes.String(), eventSerde))
+                .groupByKey(Grouped.with(Serdes.String(), eventSerde))
+                .aggregate(CreditState::empty,
+                        (reference, event, state) -> state.apply(event),
+                        Materialized.<String, CreditState, KeyValueStore<Bytes, byte[]>>as(STORE)
+                                .withKeySerde(Serdes.String())
+                                .withValueSerde(stateSerde));
 
-        return events;
+        states.toStream().foreach((reference, state) ->
+                System.out.println("State: " + reference + " -> " + state));
+
+        return states;
     }
 }
