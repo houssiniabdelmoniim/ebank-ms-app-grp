@@ -1,4 +1,5 @@
 package org.example.dataanalyticsservice.model;
 
-public class CreditStats {
+public record CreditStats(long pending, long accepted, long refused,
+                          double averageDelayHours) {
 }
