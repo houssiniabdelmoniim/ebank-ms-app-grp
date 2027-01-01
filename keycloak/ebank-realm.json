@@ -11,7 +11,8 @@
   "roles": {
     "realm": [
       { "name": "CLIENT", "description": "Dépose des demandes et consulte uniquement les siennes" },
-      { "name": "CONSEILLER", "description": "Consulte et traite les demandes, accède au tableau de bord" }
+      { "name": "CONSEILLER", "description": "Consulte et traite les demandes, accède au tableau de bord" },
+      { "name": "SERVICE", "description": "Réservé aux appels entre microservices" }
     ]
   },
   "clients": [
@@ -41,6 +42,18 @@
       "standardFlowEnabled": false,
       "implicitFlowEnabled": false,
       "directAccessGrantsEnabled": true
+    },
+    {
+      "clientId": "ebank-service",
+      "name": "Appels de ebank-service vers les autres services",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "ebank-service-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true
     }
   ],
   "users": [
@@ -76,6 +89,12 @@
       "enabled": true,
       "credentials": [{ "type": "password", "value": "conseiller1", "temporary": false }],
       "realmRoles": ["default-roles-ebank", "CONSEILLER"]
+    },
+    {
+      "username": "service-account-ebank-service",
+      "enabled": true,
+      "serviceAccountClientId": "ebank-service",
+      "realmRoles": ["default-roles-ebank", "SERVICE"]
     }
   ]
 }
