@@ -219,7 +219,7 @@ curl -i -H "Authorization: Bearer $TOKEN" http://localhost:9999/NOTIFICATION-SER
 ```json
 { "pending": 0, "accepted": 1, "refused": 0, "averageDelayHours": 3.0 }
 ```
-| ![Analytics](docs/screenshots/analytics) |
+ ![Analytics](docs/screenshots/analytics) 
 
 ## 📡 API REST
 
