@@ -1,37 +1,112 @@
-<div class="p-3">
-  @if (loadService.isLoading()) {
-    <div class="spinner-border text-primary" role="status">
-      <span class="visually-hidden">Loading...</span>
-    </div>
-  }
-  @if (accounts$|async; as state) {
-    @if (state.status == RequestStatus.ERROR) {
-      <div class="text-danger">
-        {{state.errorMessage}}
+@if (selected(); as account) {
+  <section class="eb-wrap eb-hero" aria-label="Compte sélectionné">
+    <div class="eb-up">
+      <h1>{{ accountLabel(account) }} du client {{ account.customerId }}</h1>
+      <app-rolling-amount class="amount" [amount]="account.balance" />
+      <p class="eb-soft">
+        Ouvert le {{ account.createdAt | date: 'dd/MM/yyyy' }}<br />
+        <span class="id">{{ account.id }}</span>
+      </p>
+      <div class="actions">
+        <button (click)="ask(examples()[0])" class="eb-btn eb-btn-main" type="button">
+          Interroger l’assistant <i class="bi bi-arrow-right"></i>
+        </button>
+        <button (click)="copyId(account.id)" class="eb-btn" type="button">
+          {{ copied() ? 'Identifiant copié' : 'Copier l’identifiant' }}
+        </button>
       </div>
-    } @else if (state.status == RequestStatus.SUCCESS) {
-      <table class="table">
-        <thead>
-        <tr>
-          <th>ID</th>
-          <th>Balance</th>
-          <th>Date</th>
-          <th>Type</th>
-          <th>Customer ID</th>
-        </tr>
-        </thead>
-        <tbody>
-          @for (acc of state.accounts; track acc) {
-            <tr>
-              <td>{{acc.id}}</td>
-              <td>{{acc.balance}}</td>
-              <td>{{acc.type}}</td>
-              <td>{{acc.createdAt}}</td>
-              <td>{{acc.customerId}}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
+    </div>
+    <div>
+      <app-account-card [account]="account" />
+      <div class="eb-steps">
+        <button (click)="move(-1)" class="eb-step" type="button" aria-label="Compte précédent">
+          <i class="bi bi-chevron-left"></i>
+        </button>
+        <button (click)="move(1)" class="eb-step" type="button" aria-label="Compte suivant">
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div class="eb-wrap eb-bento">
+    <section class="eb-tile" aria-label="Liste des comptes">
+      <h2>{{ formatAmount(total()) }} sur {{ accounts().length }} {{ accounts().length > 1 ? 'comptes' : 'compte' }}</h2>
+      <div
+        class="eb-tabs"
+        role="group"
+        aria-label="Filtrer par client"
+        [style.--count]="tabs().length"
+        [style.--active]="activeTab()"
+      >
+        @for (tab of tabs(); track tab.id) {
+          <button (click)="showCustomer(tab.id)" [attr.aria-pressed]="$index === activeTab()" type="button">
+            {{ tab.label }}
+          </button>
+        }
+      </div>
+      <div class="eb-rows" [style.--active]="activeRow()">
+        @for (row of accounts(); track row.id) {
+          <button
+            (click)="store.select(row.id)"
+            [attr.aria-pressed]="$index === activeRow()"
+            class="eb-row"
+            type="button"
+          >
+            <span class="eb-chip" [class.eb-chip-saving]="isSaving(row)"></span>
+            <span>
+              <strong>{{ accountLabel(row) }}</strong>
+              <small class="eb-soft">Client {{ row.customerId }}, {{ shortId(row) }}</small>
+            </span>
+            <span class="balance">{{ formatAmount(row.balance) }}</span>
+          </button>
+        }
+      </div>
+    </section>
+
+    <section class="eb-tile eb-tile-pale shares" aria-label="Répartition des soldes">
+      <div>
+        <h2>Répartition des soldes</h2>
+        <p class="eb-soft" aria-live="polite">
+          {{ accountLabel(account) }} {{ shortId(account) }}
+          <strong>{{ share() | number: '1.0-1' }} % du total</strong>
+        </p>
+      </div>
+      <div class="bars">
+        @for (bar of accounts(); track bar.id) {
+          <button
+            (click)="store.select(bar.id)"
+            [attr.aria-label]="accountLabel(bar) + ' ' + shortId(bar) + ', ' + formatAmount(bar.balance)"
+            [attr.aria-pressed]="$index === activeRow()"
+            type="button"
+          >
+            <span [style.height.%]="(bar.balance / highest()) * 100" [style.animation-delay.ms]="$index * 60"></span>
+          </button>
+        }
+      </div>
+    </section>
+
+    <section class="eb-tile eb-tile-pale assistant" aria-label="Assistant">
+      <app-silk palette="current" ground="#F5F7FE" [shape]="silkShape" [wide]="0.9" [offset]="30" />
+      <h2>Posez la question, votre banque répond</h2>
+      <div class="panel">
+        @for (example of examples(); track $index) {
+          <button (click)="ask(example)" type="button">{{ example }}</button>
+        }
+        <app-question-form (asked)="ask($event)" [examples]="examples()" />
+      </div>
+    </section>
+  </div>
+} @else {
+  <div class="eb-wrap message" role="status">
+    @if (store.resource.error()) {
+      <h1 class="eb-title">Vos comptes ne répondent pas</h1>
+      <p class="eb-soft">Le service des comptes est indisponible. Réessayez dans un instant.</p>
+      <button (click)="store.resource.reload()" class="eb-btn eb-btn-main" type="button">Réessayer</button>
+    } @else if (store.resource.hasValue()) {
+      <h1 class="eb-title">Aucun compte pour le moment</h1>
+    } @else {
+      <p class="eb-soft">Chargement de vos comptes…</p>
     }
-  }
-</div>
+  </div>
+}
