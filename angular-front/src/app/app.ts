@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService, Role } from './services/auth';
 import { Logo } from './design/logo';
 import { Ribbon } from './design/ribbon';
+import { SplashScreen } from './services/splash-screen';
 
 interface NavLink {
   path: string;
@@ -28,4 +29,8 @@ export class App {
   protected links = computed(() =>
     LINKS.filter((link) => !link.role || (this.authService.isAuthenticated() && this.authService.hasRole(link.role))),
   );
+
+  constructor() {
+    inject(SplashScreen).leaveWhenReady();
+  }
 }

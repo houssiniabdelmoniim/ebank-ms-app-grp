@@ -21,6 +21,19 @@ body {
   overflow-x: clip;
 }
 
+/* La page attend la fin de l'écran de chargement pour jouer ses animations */
+body:has(#splash:not(.leaving)) app-root {
+  visibility: hidden;
+}
+
+body:has(#splash:not(.leaving)) app-root * {
+  animation-play-state: paused !important;
+}
+
+body:has(#splash:not(.leaving)) app-rolling-amount .reel {
+  transform: none !important;
+}
+
 :focus-visible {
   outline: 3px solid var(--eb-blue);
   outline-offset: 3px;
