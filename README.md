@@ -28,7 +28,7 @@ Application bancaire basée sur une **architecture microservices** (Spring Boot 
 | `customer-service` | 9000 | CRUD clients (JPA + H2), expose ses méthodes comme **outils MCP** |
 | `ebank-service` | 9001 | CRUD comptes bancaires (JPA + H2), appelle `customer-service` via **OpenFeign**, expose des **outils MCP** |
 | `ebank-bot` | 9002 | Agent IA (`ChatClient` + mémoire de conversation + outils MCP), endpoint `/chat`, bots Discord et Telegram |
-| `releves-service` | 9003 | Calcule les relevés mensuels avec Spring Batch et expose les relevés du client |
+| `releves-service` | 9005 | Calcule les relevés mensuels avec Spring Batch et expose les relevés du client |
 | `notification-service` | 9004 | Consomme les décisions de crédit depuis Kafka et expose les notifications du client |
 | `angular-front` | 4200 | Interface web : connexion, comptes, chat avec l'agent et notifications |
 
