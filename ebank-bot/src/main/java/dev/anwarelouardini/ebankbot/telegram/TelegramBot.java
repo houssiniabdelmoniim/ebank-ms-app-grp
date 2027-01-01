@@ -79,7 +79,7 @@ public class TelegramBot extends TelegramLongPollingBot {
                     .media(mediaList)
                     .build();
             sendTypingQuestion(chatId);
-            String answer = aiAgent.chat(new Prompt(userMessage));
+            String answer = aiAgent.chat(new Prompt(userMessage), "telegram:" + chatId);
             sendTextMessage(chatId, answer);
         } catch (Exception e) {
             throw new RuntimeException(e);

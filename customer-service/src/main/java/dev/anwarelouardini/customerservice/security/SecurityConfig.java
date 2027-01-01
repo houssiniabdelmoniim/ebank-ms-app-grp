@@ -25,8 +25,7 @@ public class SecurityConfig {
                         // Sans cette ligne, une erreur interne serait renvoyée comme un 401
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/actuator/health", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/h2-console/**").permitAll()
-                        // Le bot appelle les outils MCP sans token, la Gateway bloque ce chemin depuis l'extérieur
-                        .requestMatchers("/mcp/**").permitAll()
+                        .requestMatchers("/mcp/**").hasRole("SERVICE")
                         .requestMatchers(HttpMethod.GET, "/customers/**").hasAnyRole("CONSEILLER", "SERVICE")
                         .requestMatchers(HttpMethod.POST, "/customers").hasRole("CONSEILLER")
                         .anyRequest().denyAll())

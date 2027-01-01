@@ -81,6 +81,15 @@ public List<CreditResponse> findMyCredits(@AuthenticationPrincipal Jwt jwt) {
 
 ## Cas des outils MCP
 
-`ebank-bot` appelle `/mcp` directement, sans token utilisateur. La règle `denyAll()` bloquerait ces appels :
-un service qui expose des outils MCP doit prévoir une règle pour `/mcp`. La Gateway refuse déjà ce chemin
-depuis l'extérieur, mais le port du service reste joignable sur la machine locale.
+`ebank-bot` appelle les outils MCP avec son propre token, qui porte le rôle `SERVICE`. Un service qui expose
+des outils ajoute cette règle avant `denyAll()` :
+
+```java
+.requestMatchers("/mcp/**").hasRole("SERVICE")
+```
+
+Ce token identifie le bot, pas le client qui lui parle. Un outil qui agit pour un client, comme
+`deposerDemandeCredit`, doit donc retrouver son identité avec la liaison Telegram enregistrée côté serveur.
+
+Donner à chaque outil un nom unique et une description qui dit quand l'utiliser : le modèle choisit
+l'outil seulement à partir de ces textes.

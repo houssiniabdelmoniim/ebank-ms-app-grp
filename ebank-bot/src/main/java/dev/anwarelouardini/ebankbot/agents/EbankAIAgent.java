@@ -5,25 +5,37 @@ import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.tool.ToolCallbackProvider;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
+import reactor.core.publisher.Flux;
+
+import java.nio.charset.StandardCharsets;
 
 @Component
 public class EbankAIAgent {
     // Pour communiquer avec n'importe quelle LLM
-    private ChatClient chatClient;
+    private final ChatClient chatClient;
 
-    public EbankAIAgent(ChatClient.Builder chatClient, ToolCallbackProvider tools, ChatMemory chatMemory) {
+    public EbankAIAgent(ChatClient.Builder chatClient, ToolCallbackProvider tools, ChatMemory chatMemory,
+                        @Value("classpath:/prompts/system.md") Resource systemPrompt) {
         this.chatClient = chatClient
-                .defaultSystem("""
-                        Vous êtes un assistant qui se charge de répondre aux questions de l'utilisateur a propos des clients et des comptes bancaires, en fonction du contexte fourni. Si aucun contexte n'est fourni, réponds avec "JE NE SAIS PAS"
-                        """)
+                .defaultSystem(systemPrompt, StandardCharsets.UTF_8)
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
-                .defaultAdvisors(a -> a.param(ChatMemory.CONVERSATION_ID, "DEFAULT"))
                 .defaultTools(tools)
                 .build();
     }
 
-    public String chat(Prompt prompt) {
-        return chatClient.prompt(prompt).call().content();
+    public String chat(Prompt prompt, String conversationId) {
+        return request(prompt, conversationId).call().content();
+    }
+
+    public Flux<String> chatStream(Prompt prompt, String conversationId) {
+        return request(prompt, conversationId).stream().content();
+    }
+
+    private ChatClient.ChatClientRequestSpec request(Prompt prompt, String conversationId) {
+        return chatClient.prompt(prompt)
+                .advisors(advisor -> advisor.param(ChatMemory.CONVERSATION_ID, conversationId));
     }
 }
