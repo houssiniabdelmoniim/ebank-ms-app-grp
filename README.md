@@ -75,6 +75,7 @@ cd discovery-service && ./mvnw spring-boot:run
 cd customer-service && ./mvnw spring-boot:run
 cd ebank-service    && ./mvnw spring-boot:run
 cd notification-service && ./mvnw spring-boot:run
+cd data-analytics-service && ./mvnw spring-boot:run
 
 # 4. Gateway
 cd gateway-service  && ./mvnw spring-boot:run
