@@ -1,20 +1,51 @@
-<div class="p-3">
-  <div class="card-body">
-    <input [(ngModel)]="query" type="text" class="form-control m-2" style="display: inline; width: 80%">
-    <button (click)="askAgentStream()" class="btn btn-primary" style="display: inline">
-      <i class="bi bi-search"></i>
-    </button>
-    @if (loadingService.isLoading()) {
-      <div class="spinner-border text-primary" role="status">
-        <span class="visually-hidden">Loading...</span>
-      </div>
-    }
-  </div>
-  <div class="card-body">
-    @if (response$ | async; as resp) {
-      @if (resp.type == 'Response') {
-        <markdown [data]="resp.content"></markdown>
+<section class="eb-wrap page">
+  <div>
+    <h1 class="eb-title eb-up">Que <span>voulez-vous</span> savoir ?</h1>
+    <p class="eb-soft status eb-up eb-late" role="status">
+      {{ busy() ? 'Je consulte les comptes…' : 'Comptes, soldes et totaux de chaque client' }}
+    </p>
+    <div class="examples eb-up eb-late">
+      @for (example of examples; track example) {
+        <button (click)="ask(example)" [disabled]="busy()" class="eb-btn" type="button">{{ example }}</button>
       }
-    }
+    </div>
   </div>
-</div>
+
+  <div class="desk">
+    <div #feed class="feed" role="log" tabindex="0" aria-label="Conversation">
+      @for (message of conversation(); track $index) {
+        @if (message.mine) {
+          <p class="bubble mine">{{ message.text }}</p>
+        } @else {
+          <markdown class="bubble" [data]="message.text" />
+          @if (message.accounts.length) {
+            <div class="cited">
+              @if (message.accounts.length > 1) {
+                <div class="parts" aria-hidden="true">
+                  @for (account of message.accounts; track account.id) {
+                    <span [style.flex-grow]="account.balance"></span>
+                  }
+                </div>
+              }
+              @for (account of message.accounts; track account.id) {
+                <button (click)="open(account)" type="button">
+                  <span class="eb-chip" [class.eb-chip-saving]="isSaving(account)"></span>
+                  <span>{{ accountLabel(account) }} <span class="eb-soft">{{ shortId(account) }}</span></span>
+                  <strong>{{ formatAmount(account.balance) }}</strong>
+                </button>
+              }
+            </div>
+          }
+        }
+      } @empty {
+        <p class="bubble">Bonjour, je peux retrouver un compte, donner un solde ou calculer un total.</p>
+      }
+      @if (answer()) {
+        <markdown class="bubble" [data]="answer()" />
+      } @else if (busy()) {
+        <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      }
+    </div>
+    <app-question-form (asked)="ask($event)" [disabled]="busy()" />
+  </div>
+</section>
