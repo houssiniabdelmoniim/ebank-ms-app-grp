@@ -148,6 +148,15 @@ class CreditServiceTests {
         assertThat(creditService.findAll()).containsExactlyInAnyOrder(demande1, demande2);
     }
 
+    @Test
+    void cacheUneDemandeAUnAutreClient() {
+        CreditRequest demande = deposer("client1");
+
+        assertThat(creditService.findByReferenceForCustomer(demande.getReference(), "client1")).isEqualTo(demande);
+        assertThatThrownBy(() -> creditService.findByReferenceForCustomer(demande.getReference(), "client2"))
+                .isInstanceOf(CreditRequestNotFoundException.class);
+    }
+
     private CreditRequest deposer(String customerId) {
         return creditService.submit(customerId, new BigDecimal("50000"), 24, Channel.ANGULAR);
     }

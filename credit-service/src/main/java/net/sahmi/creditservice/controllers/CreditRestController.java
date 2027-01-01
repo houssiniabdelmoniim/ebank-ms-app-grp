@@ -1,0 +1,65 @@
+package net.sahmi.creditservice.controllers;
+
+import net.sahmi.creditservice.dtos.CreditResponse;
+import net.sahmi.creditservice.dtos.DecisionRequest;
+import net.sahmi.creditservice.dtos.SubmitCreditRequest;
+import net.sahmi.creditservice.entities.Channel;
+import net.sahmi.creditservice.entities.CreditRequest;
+import net.sahmi.creditservice.service.CreditService;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/credits")
+public class CreditRestController {
+
+    private final CreditService creditService;
+
+    public CreditRestController(CreditService creditService) {
+        this.creditService = creditService;
+    }
+
+    // Le client est celui du token : il ne peut pas déposer pour quelqu'un d'autre
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public CreditResponse submit(@RequestBody SubmitCreditRequest request, @AuthenticationPrincipal Jwt jwt) {
+        return CreditResponse.from(creditService.submit(
+                jwt.getSubject(), request.amount(), request.durationMonths(), Channel.ANGULAR));
+    }
+
+    @GetMapping("/me")
+    public List<CreditResponse> findMyCredits(@AuthenticationPrincipal Jwt jwt) {
+        return toResponses(creditService.findByCustomer(jwt.getSubject()));
+    }
+
+    @GetMapping
+    public List<CreditResponse> findAll() {
+        return toResponses(creditService.findAll());
+    }
+
+    // Un conseiller voit toutes les demandes, un client seulement les siennes
+    @GetMapping("/{reference}")
+    public CreditResponse findOne(@PathVariable String reference, @AuthenticationPrincipal Jwt jwt,
+                                  Authentication authentication) {
+        boolean conseiller = authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_CONSEILLER".equals(authority.getAuthority()));
+        return CreditResponse.from(conseiller
+                ? creditService.findByReference(reference)
+                : creditService.findByReferenceForCustomer(reference, jwt.getSubject()));
+    }
+
+    @PutMapping("/{reference}/decision")
+    public CreditResponse decide(@PathVariable String reference, @RequestBody DecisionRequest request) {
+        return CreditResponse.from(creditService.decide(reference, request.status(), request.reason()));
+    }
+
+    private List<CreditResponse> toResponses(List<CreditRequest> creditRequests) {
+        return creditRequests.stream().map(CreditResponse::from).toList();
+    }
+
+}

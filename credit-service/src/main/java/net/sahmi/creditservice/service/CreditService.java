@@ -61,8 +61,7 @@ public class CreditService {
         check(reason.strip().length() <= MAX_REASON_LENGTH,
                 "Le motif ne doit pas dépasser " + MAX_REASON_LENGTH + " caractères");
 
-        CreditRequest creditRequest = creditRequestRepository.findByReference(reference)
-                .orElseThrow(() -> new CreditRequestNotFoundException(reference));
+        CreditRequest creditRequest = findByReference(reference);
         if (creditRequest.getStatus() != CreditStatus.PENDING) {
             throw new CreditAlreadyDecidedException(reference);
         }
@@ -70,6 +69,20 @@ public class CreditService {
         creditRequest.setReason(reason.strip());
         creditRequest.setDecidedAt(Instant.now());
         return creditRequestRepository.save(creditRequest);
+    }
+
+    @Transactional(readOnly = true)
+    public CreditRequest findByReference(String reference) {
+        return creditRequestRepository.findByReference(reference)
+                .orElseThrow(() -> new CreditRequestNotFoundException(reference));
+    }
+
+    // Même réponse si la demande n'existe pas ou si elle est à un autre client : on ne révèle rien
+    @Transactional(readOnly = true)
+    public CreditRequest findByReferenceForCustomer(String reference, String customerId) {
+        return creditRequestRepository.findByReference(reference)
+                .filter(creditRequest -> creditRequest.getCustomerId().equals(customerId))
+                .orElseThrow(() -> new CreditRequestNotFoundException(reference));
     }
 
     @Transactional(readOnly = true)
