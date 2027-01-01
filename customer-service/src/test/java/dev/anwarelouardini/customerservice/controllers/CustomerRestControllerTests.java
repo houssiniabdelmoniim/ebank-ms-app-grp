@@ -65,6 +65,15 @@ class CustomerRestControllerTests {
         create().andExpect(status().isOk());
     }
 
+    @Test
+    void reserveLesOutilsMcpAuxServices() throws Exception {
+        mockMvc.perform(post("/mcp")).andExpect(status().isUnauthorized());
+
+        givenRole("CONSEILLER");
+        mockMvc.perform(post("/mcp").header("Authorization", "Bearer token"))
+                .andExpect(status().isForbidden());
+    }
+
     private ResultActions create() throws Exception {
         return mockMvc.perform(post("/customers")
                 .header("Authorization", "Bearer token")
