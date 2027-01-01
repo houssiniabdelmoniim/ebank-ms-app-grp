@@ -8,6 +8,10 @@ Application bancaire basée sur une **architecture microservices** (Spring Boot 
 |:--:|:--:|
 | ![Accounts](docs/screenshots/accounts.jpg) | ![EbankBOT](docs/screenshots/ebank-bot.png) |
 
+| Connexion Keycloak | Notifications du client |
+|:--:|:--:|
+| ![Connexion](docs/screenshots/connexion.jpg) | ![Notifications](docs/screenshots/notifications.jpg) |
+
 | Eureka Dashboard | Swagger UI (ebank-service) |
 |:--:|:--:|
 | ![Eureka](docs/screenshots/eureka.jpg) | ![Swagger](docs/screenshots/swagger.jpg) |
