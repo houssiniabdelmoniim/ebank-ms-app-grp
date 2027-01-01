@@ -56,11 +56,6 @@
   color: #fff;
 }
 
-.front.saving {
-  background: linear-gradient(150deg, #f4f1ff 35%, #ff8fd0 65%, #9a8bff);
-  color: var(--eb-ink);
-}
-
 .light {
   position: absolute;
   inset: 0;
@@ -76,10 +71,6 @@
   justify-content: space-between;
   padding: 26px;
   background: linear-gradient(transparent 55%, rgba(13, 24, 150, 0.88) 83%);
-}
-
-.saving .text {
-  background: linear-gradient(transparent 55%, rgba(255, 255, 255, 0.86) 83%);
 }
 
 .line {
