@@ -24,10 +24,12 @@ describe('App', () => {
     expect(await render(false)).toContain('Se connecter');
   });
 
-  it("affiche le nom et les notifications d'un client connecté", async () => {
+  it("affiche le nom et les pages d'un client connecté", async () => {
     const text = await render(true);
     expect(text).toContain('client1');
     expect(text).toContain('Notifications');
+    expect(text).toContain('Mes relevés');
+    expect(text).toContain('Lier mon Telegram');
     expect(text).toContain('Se déconnecter');
   });
 });
