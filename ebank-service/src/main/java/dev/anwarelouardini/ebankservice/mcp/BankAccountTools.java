@@ -33,7 +33,7 @@ public class BankAccountTools {
     }
 
     @McpTool(name = "trouverCompte", description = "Renvoie un compte bancaire à partir de son id, avec le nom et l'email de son propriétaire.")
-    public BankAccount trouverCompte(@McpToolParam(description = "Id du compte, au format UUID") String id) {
+    public BankAccount trouverCompte(@McpToolParam(description = "Id du compte, par exemple CPT-1-1") String id) {
         return bankAccountService.findById(id);
     }
 

@@ -28,6 +28,7 @@ Application bancaire basée sur une **architecture microservices** (Spring Boot 
 | `customer-service` | 9000 | CRUD clients (JPA + H2), expose ses méthodes comme **outils MCP** |
 | `ebank-service` | 9001 | CRUD comptes bancaires (JPA + H2), appelle `customer-service` via **OpenFeign**, expose des **outils MCP** |
 | `ebank-bot` | 9002 | Agent IA (`ChatClient` + mémoire de conversation + outils MCP), endpoint `/chat`, bots Discord et Telegram |
+| `releves-service` | 9005 | Calcule les relevés mensuels avec Spring Batch et expose les relevés du client |
 | `notification-service` | 9004 | Consomme les décisions de crédit depuis Kafka et expose les notifications du client |
 | `angular-front` | 4200 | Interface web : connexion, comptes, chat avec l'agent et notifications |
 
@@ -35,6 +36,7 @@ Application bancaire basée sur une **architecture microservices** (Spring Boot 
 
 - **Back-end** : Java 21, Spring Boot 4.1, Spring Cloud 2025.1 (Config, Eureka, Gateway, OpenFeign, Resilience4j), Spring Data JPA, H2, Lombok, springdoc-openapi
 - **Sécurité** : Keycloak 26 (OpenID Connect avec PKCE), Spring Security OAuth2 Resource Server
+- **Traitement par lots** : Spring Batch 6
 - **Messages** : Apache Kafka 4.2, Spring Kafka
 - **IA** : Spring AI 2.0 (OpenAI `gpt-4o-mini` ou modèle déployé sur Azure), Model Context Protocol (MCP) client/serveur en *streamable HTTP*
 - **Front-end** : Angular 22, Bootstrap 5, ngx-markdown (+ KaTeX) pour le rendu des réponses de l'agent
@@ -74,6 +76,7 @@ cd discovery-service && ./mvnw spring-boot:run
 cd customer-service && ./mvnw spring-boot:run
 cd ebank-service    && ./mvnw spring-boot:run
 cd notification-service && ./mvnw spring-boot:run
+cd releves-service  && ./mvnw spring-boot:run
 
 # 4. Gateway
 cd gateway-service  && ./mvnw spring-boot:run
@@ -113,6 +116,7 @@ export TELEGRAM_TOKEN=...
 | http://localhost:9999/EBANK-SERVICE/accounts | Comptes via la gateway (token requis) |
 | http://localhost:9999/EBANK-BOT/chat?query=Bonjour | Chat avec l'agent via la gateway (token requis) |
 | http://localhost:9999/NOTIFICATION-SERVICE/notifications/me | Mes notifications via la gateway (token requis) |
+| http://localhost:9999/RELEVES-SERVICE/releves/me | Mes relevés via la gateway (token requis) |
 | http://localhost:8180 | Keycloak |
 | http://localhost:8888/notification-service/default | Configuration reçue par un service |
 | http://localhost:9000/customers | API clients (token requis) |
@@ -137,6 +141,7 @@ Ces comptes sont fictifs et réservés à la démonstration locale.
 | `ebank-front` | Connexion depuis Angular (client public, PKCE obligatoire) |
 | `ebank-test` | Obtenir un token avec `curl` pour tester les API |
 | `ebank-service` | Compte technique de `ebank-service` (secret remplaçable par `EBANK_SERVICE_CLIENT_SECRET`) |
+| `releves-service` | Compte technique de `releves-service` (secret remplaçable par `RELEVES_SERVICE_CLIENT_SECRET`) |
 | `ebank-bot` | Compte technique du bot (secret remplaçable par `EBANK_BOT_CLIENT_SECRET`) |
 
 - Le client est identifié partout par le `sub` de son token.
@@ -149,12 +154,15 @@ Ces comptes sont fictifs et réservés à la démonstration locale.
 | GET `/customers` et `/customers/{id}` | non | oui | oui |
 | POST `/customers` | non | oui | non |
 | GET `/accounts` et `/accounts/{id}` | oui | oui | oui |
+| GET `/accounts/{id}/operations` | non | oui | oui |
 | POST `/accounts` | non | oui | non |
 | GET `/notifications/me` | oui | non | non |
+| GET `/releves/me` et `/releves/me/{id}` | oui | non | non |
+| POST `/releves/jobs` | non | oui | non |
 | GET `/chat` et `/chatStream` | oui | oui | non |
 | `/mcp` | non | non | oui |
 
-Le rôle `SERVICE` est réservé aux appels entre microservices : `ebank-service` obtient son propre token pour lire les clients dans `customer-service`, et `ebank-bot` pour appeler les outils MCP.
+Le rôle `SERVICE` est réservé aux appels entre microservices : `ebank-service` obtient son propre token pour lire les clients dans `customer-service`, `releves-service` pour lire les comptes dans `ebank-service`, et `ebank-bot` pour appeler les outils MCP.
 
 ## 🔔 Notifications
 
@@ -207,6 +215,31 @@ curl -i -H "Authorization: Bearer $TOKEN" http://localhost:9999/NOTIFICATION-SER
 | Arrêter `notification-service`, publier une décision avec un nouvel `eventId`, redémarrer | La notification apparaît |
 | Ouvrir `/notifications` dans Angular avec `conseiller1` | Page « accès refusé » |
 
+## 🧾 Relevés mensuels
+
+Le job Spring Batch `relevesJob` lit les comptes et leurs opérations dans `ebank-service`, calcule les soldes de début et de fin de mois, puis enregistre un relevé par compte dans la BD Relevés (H2 sur disque, dossier `data/`).
+
+- Il part seul le 1er de chaque mois à 2 h, pour le mois précédent. Un conseiller peut aussi le lancer à la main.
+- Une contrainte unique sur le compte et le mois empêche les doublons : relancer un mois met à jour ses relevés.
+- Si `ebank-service` ne répond pas, le job échoue au lieu d'enregistrer des relevés faux.
+- Keycloak identifie un client par son `sub`, et les comptes par un `customerId`. La correspondance de démo est dans `config-repo/releves-service.properties`.
+
+Obtenir un token pour `conseiller1` et un pour `client1` (voir la section Notifications), puis :
+
+```bash
+# Relevés du mois précédent, ou d'un mois choisi avec ?month=2026-12
+curl -X POST -H "Authorization: Bearer $TOKEN_CONSEILLER" http://localhost:9999/RELEVES-SERVICE/releves/jobs
+
+curl -H "Authorization: Bearer $TOKEN_CLIENT" http://localhost:9999/RELEVES-SERVICE/releves/me
+```
+
+| Scénario | Résultat attendu |
+|---|---|
+| Lancer le job avec `client1` | 403 |
+| Lancer deux fois le même mois | Le même nombre de relevés |
+| Lire un relevé de `client1` avec `client2` | 404 |
+| Demander le mois en cours | 400 |
+
 ## 📡 API REST
 
 **customer-service**
@@ -223,6 +256,7 @@ curl -i -H "Authorization: Bearer $TOKEN" http://localhost:9999/NOTIFICATION-SER
 |---|---|---|
 | GET | `/accounts` | Liste des comptes |
 | GET | `/accounts/{id}` | Compte par id (avec les infos du client) |
+| GET | `/accounts/{id}/operations?from=&to=` | Opérations d'un compte, sur une période facultative |
 | POST | `/accounts` | Créer un compte |
 
 **notification-service**
@@ -230,6 +264,14 @@ curl -i -H "Authorization: Bearer $TOKEN" http://localhost:9999/NOTIFICATION-SER
 | Méthode | Route | Rôle | Description |
 |---|---|---|---|
 | GET | `/notifications/me` | `CLIENT` | Notifications du client connecté |
+
+**releves-service**
+
+| Méthode | Route | Rôle | Description |
+|---|---|---|---|
+| GET | `/releves/me` | `CLIENT` | Relevés du client connecté |
+| GET | `/releves/me/{id}` | `CLIENT` | Un relevé avec ses opérations |
+| POST | `/releves/jobs?month=` | `CONSEILLER` | Lancer le calcul d'un mois |
 
 **ebank-bot**
 
@@ -262,7 +304,7 @@ Le même agent est accessible depuis l'interface web (`/ebank-bot`), Discord et 
 
 ## 🗂️ Données de démonstration
 
-Au démarrage, `customer-service` crée 3 clients (Ahmed, Ali, Mohammed) et `ebank-service` génère 5 comptes par client (`CURRENT-ACCOUNT` ou `SAVING-ACCOUNT`, solde aléatoire). Leurs bases H2 sont en mémoire : ces données sont réinitialisées à chaque redémarrage.
+Au démarrage, `customer-service` crée 3 clients (Ahmed, Ali, Mohammed) et `ebank-service` génère 5 comptes par client (`CPT-1-1`, `CPT-1-2`...), avec les opérations des 3 derniers mois et du mois en cours. Leurs bases H2 sont en mémoire : ces données sont recréées à chaque redémarrage, avec les mêmes identifiants.
 
 ## 👤 Auteur
 
