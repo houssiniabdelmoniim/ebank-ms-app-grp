@@ -27,6 +27,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/credits").hasRole("CONSEILLER")
                         .requestMatchers(HttpMethod.GET, "/credits/*").hasAnyRole("CLIENT", "CONSEILLER")
                         .requestMatchers(HttpMethod.PUT, "/credits/*/decision").hasRole("CONSEILLER")
+                        .requestMatchers(HttpMethod.POST, "/telegram/code").hasRole("CLIENT")
+                        .requestMatchers(HttpMethod.POST, "/telegram/link").hasRole("SERVICE")
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))

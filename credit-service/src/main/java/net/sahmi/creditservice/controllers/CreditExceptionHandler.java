@@ -3,6 +3,7 @@ package net.sahmi.creditservice.controllers;
 import net.sahmi.creditservice.exceptions.CreditAlreadyDecidedException;
 import net.sahmi.creditservice.exceptions.CreditRequestNotFoundException;
 import net.sahmi.creditservice.exceptions.InvalidCreditRequestException;
+import net.sahmi.creditservice.exceptions.TelegramLinkException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -16,6 +17,11 @@ public class CreditExceptionHandler {
 
     @ExceptionHandler(InvalidCreditRequestException.class)
     ProblemDetail invalid(InvalidCreditRequestException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+    }
+
+    @ExceptionHandler(TelegramLinkException.class)
+    ProblemDetail linkRefused(TelegramLinkException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
