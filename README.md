@@ -36,7 +36,7 @@ Application bancaire basée sur une **architecture microservices** (Spring Boot 
 - **Back-end** : Java 21, Spring Boot 4.1, Spring Cloud 2025.1 (Config, Eureka, Gateway, OpenFeign, Resilience4j), Spring Data JPA, H2, Lombok, springdoc-openapi
 - **Sécurité** : Keycloak 26 (OpenID Connect avec PKCE), Spring Security OAuth2 Resource Server
 - **Messages** : Apache Kafka 4.2, Spring Kafka
-- **IA** : Spring AI 2.0 (OpenAI `gpt-4o-mini`), Model Context Protocol (MCP) client/serveur en *streamable HTTP*
+- **IA** : Spring AI 2.0 (OpenAI `gpt-4o-mini` ou modèle déployé sur Azure), Model Context Protocol (MCP) client/serveur en *streamable HTTP*
 - **Front-end** : Angular 22, Bootstrap 5, ngx-markdown (+ KaTeX) pour le rendu des réponses de l'agent
 - **Bots** : Discord, Telegram
 
@@ -45,7 +45,7 @@ Application bancaire basée sur une **architecture microservices** (Spring Boot 
 - JDK 21
 - Node.js + npm
 - Docker (pour Keycloak et Kafka)
-- Une clé API OpenAI (pour `ebank-bot`)
+- Une clé API OpenAI ou une ressource Azure avec un modèle déployé (pour `ebank-bot`)
 - (Optionnel) un token Discord et/ou Telegram
 
 ## 🚀 Démarrage
@@ -89,7 +89,10 @@ cd angular-front && npm install && npm start
 
 | Variable | Description |
 |---|---|
-| `OPENAI_API_KEY` | Clé API OpenAI |
+| `OPENAI_API_KEY` | Clé API OpenAI, ou clé de la ressource Azure |
+| `OPENAI_BASE_URL` | Facultatif, OpenAI par défaut. Avec Azure : `https://<ressource>.openai.azure.com/openai/v1` |
+| `OPENAI_MODEL` | Facultatif, `gpt-4o-mini` par défaut. Avec Azure : nom du déploiement |
+| `OPENAI_TEMPERATURE` | Facultatif, `0` par défaut. Mettre `1` avec un modèle de raisonnement comme GPT-5 |
 | `CUSTOMER_MCP_URL` | Facultatif, `http://localhost:9000/mcp` par défaut |
 | `EBANK_MCP_URL` | Facultatif, `http://localhost:9001/mcp` par défaut |
 | `DISCORD_TOKEN` | Token du bot Discord |
