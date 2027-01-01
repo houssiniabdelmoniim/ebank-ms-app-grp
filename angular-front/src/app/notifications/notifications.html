@@ -1,39 +1,121 @@
-<div class="p-3">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h4 mb-0">Mes notifications</h1>
-    <button (click)="notifications.reload()" [disabled]="notifications.isLoading()" class="btn btn-outline-primary btn-sm" type="button">
-      <i class="bi bi-arrow-clockwise"></i> Actualiser
-    </button>
+@if (notifications.error()) {
+  <div class="eb-wrap message" role="alert">
+    <h1 class="eb-title">Notifications indisponibles</h1>
+    <p class="eb-soft">Impossible de charger vos notifications. Réessayez dans un instant.</p>
+    <button (click)="notifications.reload()" class="eb-btn eb-btn-main" type="button">Réessayer</button>
   </div>
-
-  @if (notifications.error()) {
-    <div class="alert alert-danger">Impossible de charger vos notifications. Réessayez dans un instant.</div>
-  } @else if (notifications.hasValue()) {
-    <ul class="list-group">
-      @for (notification of notifications.value(); track notification.id) {
-        <li class="list-group-item">
-          <div class="d-flex justify-content-between">
-            <span>
-              Votre demande de crédit <strong>{{ notification.reference }}</strong> a été
-              @if (notification.status === 'ACCEPTED') {
-                <span class="badge text-bg-success">acceptée</span>
-              } @else {
-                <span class="badge text-bg-danger">refusée</span>
-              }
-            </span>
-            <small class="text-secondary">{{ notification.decidedAt | date: 'dd/MM/yyyy HH:mm' }}</small>
-          </div>
-          @if (notification.reason) {
-            <div class="text-secondary">Motif : {{ notification.reason }}</div>
-          }
-        </li>
-      } @empty {
-        <li class="list-group-item text-secondary">Aucune notification pour le moment.</li>
+} @else if (!notifications.hasValue()) {
+  <p class="eb-wrap message eb-soft" role="status">Chargement de vos notifications…</p>
+} @else if (!all().length) {
+  <div class="eb-wrap message">
+    <h1 class="eb-title">Aucune notification pour le moment</h1>
+    <p class="eb-soft">La décision d'un conseiller sur votre crédit apparaîtra ici.</p>
+    <button (click)="notifications.reload()" class="eb-btn eb-btn-main" type="button">Actualiser</button>
+  </div>
+} @else {
+  <section class="eb-wrap eb-hero" aria-label="Décision sélectionnée">
+    <div aria-live="polite">
+      @if (selected(); as decision) {
+        <h1 class="eb-title eb-up">
+          Votre crédit est {{ decision.status === 'ACCEPTED' ? 'accepté' : 'refusé' }}
+        </h1>
+        <p class="reference eb-up eb-late">Demande {{ decision.reference }}</p>
+        <p class="eb-soft eb-up eb-late">
+          {{ decision.reason ? 'Motif : ' + decision.reason : 'Votre demande a été traitée par un conseiller.' }}<br />
+          {{ decision.decidedAt | date: "dd/MM/yyyy 'à' HH:mm" }}
+        </p>
+      } @else {
+        <h1 class="eb-title">Aucune décision dans ce filtre</h1>
       }
-    </ul>
-  } @else {
-    <div class="spinner-border text-primary" role="status">
-      <span class="visually-hidden">Chargement...</span>
     </div>
-  }
-</div>
+    @if (selected(); as decision) {
+      <div>
+        <app-decision-deck (chosen)="select($event)" [decisions]="shown()" [active]="activeRow()" />
+        <div class="eb-steps">
+          <button (click)="move(-1)" class="eb-step" type="button" aria-label="Décision précédente">
+            <i class="bi bi-chevron-left"></i>
+          </button>
+          <button (click)="move(1)" class="eb-step" type="button" aria-label="Décision suivante">
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    }
+  </section>
+
+  <div class="eb-wrap eb-bento">
+    <section class="eb-tile" aria-label="Liste des décisions">
+      <div class="heading">
+        <h2>Toutes vos décisions</h2>
+        <button (click)="notifications.reload()" [disabled]="notifications.isLoading()" class="eb-btn" type="button">
+          <i class="bi bi-arrow-clockwise"></i> Actualiser
+        </button>
+      </div>
+      <div
+        class="eb-tabs"
+        role="group"
+        aria-label="Filtrer les décisions"
+        [style.--count]="filters.length"
+        [style.--active]="filter()"
+      >
+        @for (item of filters; track item.label) {
+          <button (click)="filter.set($index)" [attr.aria-pressed]="$index === filter()" type="button">
+            {{ item.label }}
+          </button>
+        }
+      </div>
+      @if (shown().length) {
+        <div class="eb-rows" [style.--active]="activeRow()">
+          @for (row of shown(); track row.id) {
+            <button
+              (click)="select(row.id)"
+              [attr.aria-pressed]="$index === activeRow()"
+              [class.refused]="row.status === 'REFUSED'"
+              class="eb-row"
+              type="button"
+            >
+              <i class="seal bi" [class]="row.status === 'REFUSED' ? 'bi-x-lg' : 'bi-check-lg'"></i>
+              <span>
+                <strong>
+                  {{ row.reference }},
+                  <span class="word">{{ row.status === 'ACCEPTED' ? 'acceptée' : 'refusée' }}</span>
+                </strong>
+                @if (row.reason) {
+                  <small class="eb-soft">Motif : {{ row.reason }}</small>
+                }
+              </span>
+              <time class="eb-soft">{{ row.decidedAt | date: "dd/MM/yyyy 'à' HH:mm" }}</time>
+            </button>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="eb-tile eb-tile-pale accepted" aria-label="Demandes acceptées">
+      <h2>Demandes acceptées</h2>
+      <div class="ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="ring-gradient" x2="1" y2="1">
+              <stop offset="0" stop-color="#FF8FD0" />
+              <stop offset=".5" stop-color="#8F7BFF" />
+              <stop offset="1" stop-color="#2436FF" />
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="50" />
+          @if (acceptedCount()) {
+            <circle
+              class="arc"
+              cx="60"
+              cy="60"
+              r="50"
+              pathLength="100"
+              [attr.stroke-dasharray]="(acceptedCount() / all().length) * 100 + ' 100'"
+            />
+          }
+        </svg>
+        <p>{{ acceptedCount() }}<span class="eb-soft">sur {{ all().length }}</span></p>
+      </div>
+    </section>
+  </div>
+}

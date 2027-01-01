@@ -57,6 +57,7 @@ Lancer d'abord Keycloak et Kafka, depuis la racine du projet :
 docker run -d --name ebank-keycloak -p 8180:8080 \
   -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin \
   -v "$PWD/keycloak:/opt/keycloak/data/import:ro" \
+  -v "$PWD/keycloak/themes:/opt/keycloak/themes:ro" \
   quay.io/keycloak/keycloak:26.8.4 start-dev --import-realm
 
 docker run -d --name ebank-kafka -p 9092:9092 apache/kafka:4.2.2
@@ -126,6 +127,8 @@ export TELEGRAM_TOKEN=...
 ## 🔐 Connexion et rôles
 
 Le realm Keycloak `ebank` est importé au démarrage depuis `keycloak/ebank-realm.json`. Un realm déjà importé n'est pas mis à jour : après une modification du fichier, supprimer puis recréer le conteneur.
+
+La page de connexion utilise le thème `ebank`, rangé dans `keycloak/themes`. Sans ce dossier, Keycloak affiche sa page par défaut. Le ruban animé vient du front : après une modification de `silk-painter.ts` ou `silk-shaders.ts`, lancer `npm run keycloak:ribbon` dans `angular-front`.
 
 | Compte | Mot de passe | Rôle |
 |---|---|---|
