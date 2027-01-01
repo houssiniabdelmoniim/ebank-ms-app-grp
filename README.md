@@ -170,7 +170,7 @@ Les exemples utilisent des événements simulés, à publier avec cette commande
 echo 'CR-2027-0001|{"eventId":"evt-1","reference":"CR-2027-0001","customerId":"11111111-1111-4111-8111-111111111111","channel":"ANGULAR","status":"ACCEPTED","reason":"Dossier complet","requestedAt":"2027-01-01T09:00:00Z","occurredAt":"2027-01-01T15:00:00Z"}' \
   | docker exec -i ebank-kafka /opt/kafka/bin/kafka-console-producer.sh \
     --bootstrap-server localhost:9092 --topic credit-decided \
-    --property parse.key=true --property 'key.separator=|'
+    --reader-property parse.key=true --reader-property 'key.separator=|'
 ```
 
 Obtenir un token, puis appeler l'API :
