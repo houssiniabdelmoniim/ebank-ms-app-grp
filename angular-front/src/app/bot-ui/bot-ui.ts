@@ -19,18 +19,18 @@ import {map} from 'rxjs/operators';
   templateUrl: './bot-ui.html',
 })
 export class BotUi {
-  query: any;
+  query = '';
   http = inject(HttpClient);
   response$! : Observable<any>;
   public loadingService = inject(LoadingService)
 
   protected askAgent() {
-    this.response$ = this.http.get(`${environment.gatewayUrl}/EBANK-BOT/chat?query=` + this.query, {responseType: 'text'}); // on doit specifier responseType de type 'text' pour qu'on puisse avoir le type de response
+    this.response$ = this.http.get(`${environment.gatewayUrl}/EBANK-BOT/chat`, {params: {query: this.query}, responseType: 'text'}); // on doit specifier responseType de type 'text' pour qu'on puisse avoir le type de response
   }
 
   protected askAgentStream() {
     this.response$ = this.http
-      .get(`${environment.gatewayUrl}/EBANK-BOT/chatStream?query=` + this.query, {responseType: 'text', observe: "events", reportProgress: true}) // on doit specifier responseType de type 'text' pour qu'on puisse avoir le type de response
+      .get(`${environment.gatewayUrl}/EBANK-BOT/chatStream`, {params: {query: this.query}, responseType: 'text', observe: "events", reportProgress: true}) // on doit specifier responseType de type 'text' pour qu'on puisse avoir le type de response
       .pipe(map(event => {
         switch (event.type) {
           case HttpEventType.Sent:
