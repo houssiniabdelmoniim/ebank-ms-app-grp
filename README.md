@@ -8,6 +8,10 @@ Application bancaire basée sur une **architecture microservices** (Spring Boot 
 |:--:|:--:|
 | ![Accounts](docs/screenshots/accounts.jpg) | ![EbankBOT](docs/screenshots/ebank-bot.png) |
 
+| Connexion Keycloak | Notifications du client |
+|:--:|:--:|
+| ![Connexion](docs/screenshots/connexion.jpg) | ![Notifications](docs/screenshots/notifications.jpg) |
+
 | Eureka Dashboard | Swagger UI (ebank-service) |
 |:--:|:--:|
 | ![Eureka](docs/screenshots/eureka.jpg) | ![Swagger](docs/screenshots/swagger.jpg) |
@@ -18,16 +22,20 @@ Application bancaire basée sur une **architecture microservices** (Spring Boot 
 
 | Module | Port | Rôle |
 |---|---|---|
+| `config-service` | 8888 | Spring Cloud Config : configuration commune et réglages de chaque service |
 | `discovery-service` | 8761 | Serveur Eureka (service discovery) |
-| `gateway-service` | 9999 | Spring Cloud Gateway (CORS ouvert, routage via Eureka) |
+| `gateway-service` | 9999 | Spring Cloud Gateway : vérifie le token Keycloak, CORS limité au front, routage via Eureka |
 | `customer-service` | 9000 | CRUD clients (JPA + H2), expose ses méthodes comme **outils MCP** |
 | `ebank-service` | 9001 | CRUD comptes bancaires (JPA + H2), appelle `customer-service` via **OpenFeign**, expose des **outils MCP** |
 | `ebank-bot` | 9002 | Agent IA (`ChatClient` + mémoire de conversation + outils MCP), endpoint `/chat`, bots Discord et Telegram |
-| `angular-front` | 4200 | Interface web : liste des comptes et chat avec l'agent |
+| `notification-service` | 9004 | Consomme les décisions de crédit depuis Kafka et expose les notifications du client |
+| `angular-front` | 4200 | Interface web : connexion, comptes, chat avec l'agent et notifications |
 
 ## 🛠️ Stack technique
 
-- **Back-end** : Java 21, Spring Boot 4.1, Spring Cloud 2025.1 (Eureka, Gateway, OpenFeign, Resilience4j), Spring Data JPA, H2, Lombok, springdoc-openapi
+- **Back-end** : Java 21, Spring Boot 4.1, Spring Cloud 2025.1 (Config, Eureka, Gateway, OpenFeign, Resilience4j), Spring Data JPA, H2, Lombok, springdoc-openapi
+- **Sécurité** : Keycloak 26 (OpenID Connect avec PKCE), Spring Security OAuth2 Resource Server
+- **Messages** : Apache Kafka 4.2, Spring Kafka
 - **IA** : Spring AI 2.0 (OpenAI `gpt-4o-mini`), Model Context Protocol (MCP) client/serveur en *streamable HTTP*
 - **Front-end** : Angular 22, Bootstrap 5, ngx-markdown (+ KaTeX) pour le rendu des réponses de l'agent
 - **Bots** : Discord, Telegram
@@ -36,28 +44,44 @@ Application bancaire basée sur une **architecture microservices** (Spring Boot 
 
 - JDK 21
 - Node.js + npm
+- Docker (pour Keycloak et Kafka)
 - Une clé API OpenAI (pour `ebank-bot`)
 - (Optionnel) un token Discord et/ou Telegram
 
 ## 🚀 Démarrage
 
-Lancer les services dans cet ordre (chacun dans son terminal) :
+Lancer d'abord Keycloak et Kafka, depuis la racine du projet :
 
 ```bash
-# 1. Service discovery
+docker run -d --name ebank-keycloak -p 8180:8080 \
+  -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin \
+  -v "$PWD/keycloak:/opt/keycloak/data/import:ro" \
+  quay.io/keycloak/keycloak:26.8.4 start-dev --import-realm
+
+docker run -d --name ebank-kafka -p 9092:9092 apache/kafka:4.2.2
+```
+
+Lancer ensuite les services dans cet ordre (chacun dans son terminal). `config-service` doit être prêt avant les autres, car ils lui demandent leur configuration au démarrage :
+
+```bash
+# 1. Configuration
+cd config-service && ./mvnw spring-boot:run
+
+# 2. Service discovery
 cd discovery-service && ./mvnw spring-boot:run
 
-# 2. Services métier
+# 3. Services métier
 cd customer-service && ./mvnw spring-boot:run
 cd ebank-service    && ./mvnw spring-boot:run
+cd notification-service && ./mvnw spring-boot:run
 
-# 3. Gateway
+# 4. Gateway
 cd gateway-service  && ./mvnw spring-boot:run
 
-# 4. Agent IA (variables d'environnement requises, voir ci-dessous)
+# 5. Agent IA (variables d'environnement requises, voir ci-dessous)
 cd ebank-bot        && ./mvnw spring-boot:run
 
-# 5. Front Angular
+# 6. Front Angular
 cd angular-front && npm install && npm start
 ```
 
@@ -83,14 +107,90 @@ export TELEGRAM_TOKEN=...
 
 | URL | Description |
 |---|---|
-| http://localhost:4200 | Application Angular (`/accounts`, `/ebank-bot`) |
+| http://localhost:4200 | Application Angular (`/accounts`, `/ebank-bot`, `/notifications`) |
 | http://localhost:8761 | Dashboard Eureka |
-| http://localhost:9999/EBANK-SERVICE/accounts | Comptes via la gateway |
-| http://localhost:9999/EBANK-BOT/chat?query=Bonjour | Chat avec l'agent via la gateway |
+| http://localhost:9999/EBANK-SERVICE/accounts | Comptes via la gateway (token requis) |
+| http://localhost:9999/EBANK-BOT/chat?query=Bonjour | Chat avec l'agent via la gateway (token requis) |
+| http://localhost:9999/NOTIFICATION-SERVICE/notifications/me | Mes notifications via la gateway (token requis) |
+| http://localhost:8180 | Keycloak |
+| http://localhost:8888/notification-service/default | Configuration reçue par un service |
 | http://localhost:9000/customers | API clients |
 | http://localhost:9001/accounts | API comptes |
 | http://localhost:9000/h2-console · http://localhost:9001/h2-console | Consoles H2 |
 | http://localhost:9000/swagger-ui.html · http://localhost:9001/swagger-ui.html | Swagger UI |
+
+## 🔐 Connexion et rôles
+
+Le realm Keycloak `ebank` est importé au démarrage depuis `keycloak/ebank-realm.json`. Un realm déjà importé n'est pas mis à jour : après une modification du fichier, supprimer puis recréer le conteneur.
+
+| Compte | Mot de passe | Rôle |
+|---|---|---|
+| `client1` | `client1` | `CLIENT` |
+| `client2` | `client2` | `CLIENT` |
+| `conseiller1` | `conseiller1` | `CONSEILLER` |
+
+Ces comptes sont fictifs et réservés à la démonstration locale.
+
+| Client Keycloak | Usage |
+|---|---|
+| `ebank-front` | Connexion depuis Angular (client public, PKCE obligatoire) |
+| `ebank-test` | Obtenir un token avec `curl` pour tester les API |
+
+- Le client est identifié partout par le `sub` de son token.
+- La Gateway refuse toute requête sans token valide, ainsi que `/mcp`, `/h2-console` et `/actuator` des services.
+- Chaque nouveau microservice vérifie les rôles : voir [docs/securite.md](docs/securite.md).
+- `customer-service` et `ebank-service` ne vérifient pas encore le token sur leur propre port.
+
+## 🔔 Notifications
+
+`notification-service` consomme le topic Kafka `credit-decided`, avec la référence de la demande comme clé :
+
+```json
+{
+  "eventId": "7b0c1c3e-5f0e-4f57-9a53-0f5f7f1f0a11",
+  "reference": "CR-2027-0001",
+  "customerId": "11111111-1111-4111-8111-111111111111",
+  "channel": "ANGULAR",
+  "status": "ACCEPTED",
+  "reason": "Dossier complet",
+  "requestedAt": "2027-01-01T09:00:00Z",
+  "occurredAt": "2027-01-01T15:00:00Z"
+}
+```
+
+- `customerId` est le `sub` Keycloak du client, `status` vaut `ACCEPTED` ou `REFUSED`.
+- Chaque `eventId` traité est enregistré avec une contrainte unique, dans la même transaction que la notification. Un événement reçu plusieurs fois ne crée donc qu'une notification.
+- La base H2 est sur disque (dossier `data/`) : les notifications restent après un redémarrage.
+
+### Scénarios à tester
+
+Les exemples utilisent des événements simulés, à publier avec cette commande (`client1` a toujours le même `sub`) :
+
+```bash
+echo 'CR-2027-0001|{"eventId":"evt-1","reference":"CR-2027-0001","customerId":"11111111-1111-4111-8111-111111111111","channel":"ANGULAR","status":"ACCEPTED","reason":"Dossier complet","requestedAt":"2027-01-01T09:00:00Z","occurredAt":"2027-01-01T15:00:00Z"}' \
+  | docker exec -i ebank-kafka /opt/kafka/bin/kafka-console-producer.sh \
+    --bootstrap-server localhost:9092 --topic credit-decided \
+    --reader-property parse.key=true --reader-property 'key.separator=|'
+```
+
+Obtenir un token, puis appeler l'API :
+
+```bash
+TOKEN=$(curl -s http://localhost:8180/realms/ebank/protocol/openid-connect/token \
+  -d grant_type=password -d client_id=ebank-test -d username=client1 -d password=client1 \
+  | sed 's/.*"access_token":"\([^"]*\)".*/\1/')
+
+curl -i -H "Authorization: Bearer $TOKEN" http://localhost:9999/NOTIFICATION-SERVICE/notifications/me
+```
+
+| Scénario | Résultat attendu |
+|---|---|
+| Appeler l'API sans token | 401 |
+| Appeler l'API avec `conseiller1` | 403 |
+| Appeler l'API avec `client2` | Liste vide, rien de `client1` |
+| Publier deux fois le même événement | Une seule notification |
+| Arrêter `notification-service`, publier une décision avec un nouvel `eventId`, redémarrer | La notification apparaît |
+| Ouvrir `/notifications` dans Angular avec `conseiller1` | Page « accès refusé » |
 
 ## 📡 API REST
 
@@ -110,6 +210,12 @@ export TELEGRAM_TOKEN=...
 | GET | `/accounts/{id}` | Compte par id (avec les infos du client) |
 | POST | `/accounts` | Créer un compte |
 
+**notification-service**
+
+| Méthode | Route | Rôle | Description |
+|---|---|---|---|
+| GET | `/notifications/me` | `CLIENT` | Notifications du client connecté |
+
 **ebank-bot**
 
 | Méthode | Route | Description |
@@ -128,7 +234,7 @@ Le même agent est accessible depuis l'interface web (`/ebank-bot`), Discord et 
 
 ## 🗂️ Données de démonstration
 
-Au démarrage, `customer-service` crée 3 clients (Ahmed, Ali, Mohammed) et `ebank-service` génère 5 comptes par client (`CURRENT-ACCOUNT` ou `SAVING-ACCOUNT`, solde aléatoire). Les bases H2 sont en mémoire : les données sont réinitialisées à chaque redémarrage.
+Au démarrage, `customer-service` crée 3 clients (Ahmed, Ali, Mohammed) et `ebank-service` génère 5 comptes par client (`CURRENT-ACCOUNT` ou `SAVING-ACCOUNT`, solde aléatoire). Leurs bases H2 sont en mémoire : ces données sont réinitialisées à chaque redémarrage.
 
 ## 👤 Auteur
 

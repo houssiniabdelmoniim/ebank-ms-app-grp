@@ -1,24 +1,33 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { App } from './app';
+import { AuthService } from './services/auth';
 
 describe('App', () => {
-  beforeEach(async () => {
+  async function render(connected: boolean) {
     await TestBed.configureTestingModule({
       imports: [App],
-    })
-      .compileComponents();
-  });
-
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it('should render title', async () => {
+      providers: [
+        provideRouter([]),
+        {
+          provide: AuthService,
+          useValue: { isAuthenticated: () => connected, hasRole: () => connected, username: () => 'client1' },
+        },
+      ],
+    }).compileComponents();
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, angular-front');
+    return fixture.nativeElement.textContent;
+  }
+
+  it('propose la connexion à un visiteur', async () => {
+    expect(await render(false)).toContain('Se connecter');
+  });
+
+  it("affiche le nom et les notifications d'un client connecté", async () => {
+    const text = await render(true);
+    expect(text).toContain('client1');
+    expect(text).toContain('Notifications');
+    expect(text).toContain('Se déconnecter');
   });
 });

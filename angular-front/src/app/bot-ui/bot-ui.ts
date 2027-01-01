@@ -5,6 +5,7 @@ import {Observable, pipe} from 'rxjs';
 import {AsyncPipe} from '@angular/common';
 import {MarkdownComponent} from 'ngx-markdown';
 import {LoadingService} from '../services/loading';
+import {environment} from '../../environments/environment';
 import {map} from 'rxjs/operators';
 
 @Component({
@@ -24,12 +25,12 @@ export class BotUi {
   public loadingService = inject(LoadingService)
 
   protected askAgent() {
-    this.response$ = this.http.get("http://localhost:9999/EBANK-BOT/chat?query=" + this.query, {responseType: 'text'}); // on doit specifier responseType de type 'text' pour qu'on puisse avoir le type de response
+    this.response$ = this.http.get(`${environment.gatewayUrl}/EBANK-BOT/chat?query=` + this.query, {responseType: 'text'}); // on doit specifier responseType de type 'text' pour qu'on puisse avoir le type de response
   }
 
   protected askAgentStream() {
     this.response$ = this.http
-      .get("http://localhost:9999/EBANK-BOT/chatStream?query=" + this.query, {responseType: 'text', observe: "events", reportProgress: true}) // on doit specifier responseType de type 'text' pour qu'on puisse avoir le type de response
+      .get(`${environment.gatewayUrl}/EBANK-BOT/chatStream?query=` + this.query, {responseType: 'text', observe: "events", reportProgress: true}) // on doit specifier responseType de type 'text' pour qu'on puisse avoir le type de response
       .pipe(map(event => {
         switch (event.type) {
           case HttpEventType.Sent:
