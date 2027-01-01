@@ -90,15 +90,13 @@ cd angular-front && npm install && npm start
 | Variable | Description |
 |---|---|
 | `OPENAI_API_KEY` | Clé API OpenAI |
-| `CUSTOMER_MCP_URL` | URL du serveur MCP de `customer-service` (ex. `http://localhost:9000/mcp`) |
-| `EBANK_MCP_URL` | URL du serveur MCP de `ebank-service` (ex. `http://localhost:9001/mcp`) |
+| `CUSTOMER_MCP_URL` | Facultatif, `http://localhost:9000/mcp` par défaut |
+| `EBANK_MCP_URL` | Facultatif, `http://localhost:9001/mcp` par défaut |
 | `DISCORD_TOKEN` | Token du bot Discord |
 | `TELEGRAM_TOKEN` | Token du bot Telegram |
 
 ```bash
 export OPENAI_API_KEY=sk-...
-export CUSTOMER_MCP_URL=http://localhost:9000/mcp
-export EBANK_MCP_URL=http://localhost:9001/mcp
 export DISCORD_TOKEN=...
 export TELEGRAM_TOKEN=...
 ```
@@ -136,11 +134,12 @@ Ces comptes sont fictifs et réservés à la démonstration locale.
 | `ebank-front` | Connexion depuis Angular (client public, PKCE obligatoire) |
 | `ebank-test` | Obtenir un token avec `curl` pour tester les API |
 | `ebank-service` | Compte technique de `ebank-service` (secret remplaçable par `EBANK_SERVICE_CLIENT_SECRET`) |
+| `ebank-bot` | Compte technique du bot (secret remplaçable par `EBANK_BOT_CLIENT_SECRET`) |
 
 - Le client est identifié partout par le `sub` de son token.
 - La Gateway refuse toute requête sans token valide, ainsi que `/mcp`, `/h2-console` et `/actuator` des services.
 - Chaque nouveau microservice vérifie les rôles : voir [docs/securite.md](docs/securite.md).
-- Le chemin `/mcp` de `customer-service` et `ebank-service` reste ouvert sur leur propre port, car `ebank-bot` l'appelle sans token.
+- Les outils MCP (`/mcp`) exigent le rôle `SERVICE`, même sans passer par la Gateway.
 
 | Route | `CLIENT` | `CONSEILLER` | `SERVICE` |
 |---|:--:|:--:|:--:|
@@ -149,8 +148,10 @@ Ces comptes sont fictifs et réservés à la démonstration locale.
 | GET `/accounts` et `/accounts/{id}` | oui | oui | oui |
 | POST `/accounts` | non | oui | non |
 | GET `/notifications/me` | oui | non | non |
+| GET `/chat` et `/chatStream` | oui | oui | non |
+| `/mcp` | non | non | oui |
 
-Le rôle `SERVICE` est réservé aux appels entre microservices : `ebank-service` obtient son propre token pour lire les clients dans `customer-service`.
+Le rôle `SERVICE` est réservé aux appels entre microservices : `ebank-service` obtient son propre token pour lire les clients dans `customer-service`, et `ebank-bot` pour appeler les outils MCP.
 
 ## 🔔 Notifications
 
@@ -232,14 +233,27 @@ curl -i -H "Authorization: Bearer $TOKEN" http://localhost:9999/NOTIFICATION-SER
 | Méthode | Route | Description |
 |---|---|---|
 | GET | `/chat?query=...` | Pose une question à l'agent IA |
+| GET | `/chatStream?query=...` | Même chose, avec une réponse affichée au fur et à mesure |
 
 ## 🤖 Agent IA
 
 `EbankAIAgent` utilise un `ChatClient` Spring AI avec :
 
-- un prompt système limitant les réponses au contexte clients / comptes bancaires,
-- une mémoire de conversation (`MessageChatMemoryAdvisor`),
-- les outils MCP exposés par `customer-service` et `ebank-service` (`@McpTool` : lister, consulter et créer des clients et des comptes).
+- les règles écrites dans `ebank-bot/src/main/resources/prompts/system.md`, modifiables sans toucher au code,
+- une température à 0, pour des réponses stables,
+- une mémoire séparée pour chaque utilisateur web, chaque discussion Telegram et chaque salon Discord,
+- les outils MCP de `customer-service` et `ebank-service`, appelés avec le token de service du bot.
+
+| Outil | Service | Rôle |
+|---|---|---|
+| `listerClients` | customer | Tous les clients, sert aussi à trouver un id à partir d'un nom |
+| `trouverClient` | customer | Un client par id |
+| `creerClient` | customer | Créer un client |
+| `listerComptes` | ebank | Tous les comptes |
+| `listerComptesDuClient` | ebank | Les comptes d'un client |
+| `calculerSoldeTotal` | ebank | La somme des soldes d'un client |
+| `trouverCompte` | ebank | Un compte par id, avec son propriétaire |
+| `creerCompte` | ebank | Ouvrir un compte |
 
 Le même agent est accessible depuis l'interface web (`/ebank-bot`), Discord et Telegram.
 
