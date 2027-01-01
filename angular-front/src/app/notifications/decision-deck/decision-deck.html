@@ -1,0 +1,36 @@
+<div class="tilt" [appTilt]="restAngles">
+  @for (card of cards(); track card.decision.id) {
+    <button
+      (click)="chosen.emit(card.decision.id)"
+      [class.refused]="card.decision.status === 'REFUSED'"
+      [style.--depth]="card.depth"
+      type="button"
+    >
+      <app-silk
+        [palette]="card.decision.status === 'REFUSED' ? 'refused' : 'accepted'"
+        [ground]="card.decision.status === 'REFUSED' ? '#EEF0FA' : '#1420D8'"
+        [shape]="silkShape"
+        [wide]="0.75"
+        [offset]="card.decision.id * 7"
+        [moving]="card.depth === 0"
+      />
+      <span class="text">
+        <span class="top">
+          <span>{{ card.decision.reference }}</span>
+          @if (card.depth === 0) {
+            <svg width="64" height="64" viewBox="-20 -20 40 40" aria-hidden="true">
+              <path
+                [attr.d]="card.decision.status === 'REFUSED' ? 'M-6 -6L6 6M6 -6L-6 6' : 'M-8 1L-2 7L9 -6'"
+                pathLength="1"
+              />
+            </svg>
+          }
+        </span>
+        <span>
+          <span class="word">Crédit {{ card.decision.status === 'REFUSED' ? 'refusé' : 'accepté' }}</span>
+          {{ card.decision.decidedAt | date: "dd/MM/yyyy 'à' HH:mm" }}
+        </span>
+      </span>
+    </button>
+  }
+</div>

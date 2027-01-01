@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100">
+  <defs>
+    <linearGradient id="sunset">
+      <stop offset="0" stop-color="#8F7BFF" />
+      <stop offset=".55" stop-color="#FF8FD0" />
+      <stop offset="1" stop-color="#FFBE7A" />
+    </linearGradient>
+    <clipPath id="top"><path d="M-34 -44H-4A27 27 0 0 1 -4 10H-7A27 27 0 0 1 -34 -17Z" /></clipPath>
+  </defs>
+  <g transform="translate(4 0)">
+    <path d="M-34 17A27 27 0 0 1 -7 -10H11A27 27 0 0 1 11 44H-34Z" fill="url(#sunset)" />
+    <path d="M-34 -44H-4A27 27 0 0 1 -4 10H-7A27 27 0 0 1 -34 -17Z" fill="#2436FF" />
+    <path d="M-34 17A27 27 0 0 1 -7 -10H11A27 27 0 0 1 11 44H-34Z" clip-path="url(#top)" fill="#0A1270" />
+  </g>
+</svg>
