@@ -43,6 +43,13 @@ describe('Accounts', () => {
     expect(text()).toContain('2 300,50 sur 2 comptes');
   });
 
+  it('ouvre la page sur un compte courant', async () => {
+    request().flush([accounts[1], accounts[0]]);
+    await fixture.whenStable();
+
+    expect(text()).toContain('Compte courant du client 1');
+  });
+
   it('change de compte avec le filtre par client', async () => {
     request().flush(accounts);
     await fixture.whenStable();
