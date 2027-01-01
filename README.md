@@ -210,6 +210,17 @@ curl -i -H "Authorization: Bearer $TOKEN" http://localhost:9999/NOTIFICATION-SER
 | Arrêter `notification-service`, publier une décision avec un nouvel `eventId`, redémarrer | La notification apparaît |
 | Ouvrir `/notifications` dans Angular avec `conseiller1` | Page « accès refusé » |
 
+## 📊 Statistiques de crédit
+
+`data-analytics-service` consomme les topics `credit-requested` et `credit-decided`, avec la référence de la demande comme clé. Il conserve un état par référence : un événement reçu plusieurs fois n'est compté qu'une fois.
+
+`GET /analytics/credits?from=2027-01-01&to=2027-01-31` (les deux dates sont facultatives et portent sur la date de la demande)
+
+```json
+{ "pending": 0, "accepted": 1, "refused": 0, "averageDelayHours": 3.0 }
+```
+| ![Analytics](docs/screenshots/analytics) |
+
 ## 📡 API REST
 
 **customer-service**
