@@ -1,0 +1,52 @@
+form {
+  display: flex;
+  gap: 10px;
+  padding: 6px;
+  border-radius: 99px;
+  background: var(--eb-ground);
+  box-shadow: inset 0 0 0 1.5px transparent;
+  transition: box-shadow 0.2s;
+}
+
+form:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--eb-blue);
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 8px 0 18px;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--eb-ink);
+  caret-color: var(--eb-blue);
+}
+
+input::placeholder {
+  color: var(--eb-soft);
+  opacity: 1;
+}
+
+button {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--eb-blue);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  transition: transform 0.25s var(--eb-spring), background-color 0.2s;
+}
+
+button:hover {
+  transform: scale(1.08) rotate(8deg);
+}
+
+button:disabled {
+  background: #aeb6dc;
+  transform: none;
+}
