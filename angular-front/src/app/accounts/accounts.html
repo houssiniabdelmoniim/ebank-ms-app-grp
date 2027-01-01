@@ -100,8 +100,8 @@
 } @else {
   <div class="eb-wrap message" role="status">
     @if (store.resource.error()) {
-      <h1 class="eb-title">Vos comptes ne répondent pas</h1>
-      <p class="eb-soft">Le service des comptes est indisponible. Réessayez dans un instant.</p>
+      <h1 class="eb-title">Comptes indisponibles</h1>
+      <p class="eb-soft">Impossible de charger les comptes. Réessayez dans un instant.</p>
       <button (click)="store.resource.reload()" class="eb-btn eb-btn-main" type="button">Réessayer</button>
     } @else if (store.resource.hasValue()) {
       <h1 class="eb-title">Aucun compte pour le moment</h1>

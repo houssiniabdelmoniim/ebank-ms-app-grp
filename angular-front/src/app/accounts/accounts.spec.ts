@@ -67,6 +67,6 @@ describe('Accounts', () => {
     request().flush(null, { status: 503, statusText: 'Service Unavailable' });
     await fixture.whenStable();
 
-    expect(text()).toContain('Le service des comptes est indisponible');
+    expect(text()).toContain('Impossible de charger les comptes');
   });
 });
