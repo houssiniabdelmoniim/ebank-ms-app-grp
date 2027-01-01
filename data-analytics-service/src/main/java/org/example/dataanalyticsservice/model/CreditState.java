@@ -20,6 +20,6 @@ public record CreditState(String reference, String status,
     }
 
     public boolean decided() {
-        return status != null && !"EN_ATTENTE".equals(status);
+        return isDecision(status);
     }
 }
