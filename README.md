@@ -111,7 +111,7 @@ export TELEGRAM_TOKEN=...
 
 | URL | Description |
 |---|---|
-| http://localhost:4200 | Application Angular (`/accounts`, `/ebank-bot`, `/notifications`) |
+| http://localhost:4200 | Application Angular (`/accounts`, `/ebank-bot`, `/notifications`, `/releves`, `/lier-telegram`) |
 | http://localhost:8761 | Dashboard Eureka |
 | http://localhost:9999/EBANK-SERVICE/accounts | Comptes via la gateway (token requis) |
 | http://localhost:9999/EBANK-BOT/chat?query=Bonjour | Chat avec l'agent via la gateway (token requis) |
@@ -239,6 +239,11 @@ curl -H "Authorization: Bearer $TOKEN_CLIENT" http://localhost:9999/RELEVES-SERV
 | Lancer deux fois le même mois | Le même nombre de relevés |
 | Lire un relevé de `client1` avec `client2` | 404 |
 | Demander le mois en cours | 400 |
+| Ouvrir `/releves` dans Angular avec `client1` | Liste de ses relevés, avec le détail des opérations |
+
+## 🔗 Liaison Telegram
+
+Dans Angular, la page `/lier-telegram` demande un code à `credit-service` et affiche la commande à envoyer au bot : `/lier <code>`. Le code sert une seule fois et expire après 5 minutes.
 
 ## 📡 API REST
 
