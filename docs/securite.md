@@ -47,6 +47,7 @@ L'adresse du realm Keycloak est déjà dans la configuration commune. Les régla
 
 ```java
 .authorizeHttpRequests(requests -> requests
+        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
         .requestMatchers("/actuator/health").permitAll()
         .requestMatchers(HttpMethod.POST, "/credits").hasRole("CLIENT")
         .requestMatchers(HttpMethod.GET, "/credits/me").hasRole("CLIENT")
@@ -66,6 +67,17 @@ public List<CreditResponse> findMyCredits(@AuthenticationPrincipal Jwt jwt) {
 
 5. Tester au moins trois cas : sans token (401), mauvais rôle (403), bon rôle (200).
    `NotificationRestControllerTests` montre comment faire.
+
+## Appeler un autre microservice avec Feign
+
+`ebank-service` montre comment faire pour appeler `customer-service` :
+
+1. Dans `keycloak/ebank-realm.json`, un client confidentiel porte le nom du service, et son compte technique a le rôle `SERVICE`.
+2. Le `pom.xml` contient `spring-boot-starter-security-oauth2-client`.
+3. `config-repo/ebank-service.properties` active `spring.cloud.openfeign.oauth2` : Feign demande le token et l'ajoute à chaque appel.
+4. Le service appelé autorise le rôle `SERVICE` sur les routes concernées.
+
+`releves-service` devra faire de même pour lire les comptes dans `ebank-service`.
 
 ## Cas des outils MCP
 

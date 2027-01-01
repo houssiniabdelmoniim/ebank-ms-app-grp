@@ -114,8 +114,8 @@ export TELEGRAM_TOKEN=...
 | http://localhost:9999/NOTIFICATION-SERVICE/notifications/me | Mes notifications via la gateway (token requis) |
 | http://localhost:8180 | Keycloak |
 | http://localhost:8888/notification-service/default | Configuration reçue par un service |
-| http://localhost:9000/customers | API clients |
-| http://localhost:9001/accounts | API comptes |
+| http://localhost:9000/customers | API clients (token requis) |
+| http://localhost:9001/accounts | API comptes (token requis) |
 | http://localhost:9000/h2-console · http://localhost:9001/h2-console | Consoles H2 |
 | http://localhost:9000/swagger-ui.html · http://localhost:9001/swagger-ui.html | Swagger UI |
 
@@ -135,11 +135,22 @@ Ces comptes sont fictifs et réservés à la démonstration locale.
 |---|---|
 | `ebank-front` | Connexion depuis Angular (client public, PKCE obligatoire) |
 | `ebank-test` | Obtenir un token avec `curl` pour tester les API |
+| `ebank-service` | Compte technique de `ebank-service` (secret remplaçable par `EBANK_SERVICE_CLIENT_SECRET`) |
 
 - Le client est identifié partout par le `sub` de son token.
 - La Gateway refuse toute requête sans token valide, ainsi que `/mcp`, `/h2-console` et `/actuator` des services.
 - Chaque nouveau microservice vérifie les rôles : voir [docs/securite.md](docs/securite.md).
-- `customer-service` et `ebank-service` ne vérifient pas encore le token sur leur propre port.
+- Le chemin `/mcp` de `customer-service` et `ebank-service` reste ouvert sur leur propre port, car `ebank-bot` l'appelle sans token.
+
+| Route | `CLIENT` | `CONSEILLER` | `SERVICE` |
+|---|:--:|:--:|:--:|
+| GET `/customers` et `/customers/{id}` | non | oui | oui |
+| POST `/customers` | non | oui | non |
+| GET `/accounts` et `/accounts/{id}` | oui | oui | oui |
+| POST `/accounts` | non | oui | non |
+| GET `/notifications/me` | oui | non | non |
+
+Le rôle `SERVICE` est réservé aux appels entre microservices : `ebank-service` obtient son propre token pour lire les clients dans `customer-service`.
 
 ## 🔔 Notifications
 
