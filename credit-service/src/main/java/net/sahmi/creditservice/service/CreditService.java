@@ -3,10 +3,12 @@ package net.sahmi.creditservice.service;
 import net.sahmi.creditservice.entities.Channel;
 import net.sahmi.creditservice.entities.CreditRequest;
 import net.sahmi.creditservice.entities.CreditStatus;
+import net.sahmi.creditservice.events.CreditEvent;
 import net.sahmi.creditservice.exceptions.CreditAlreadyDecidedException;
 import net.sahmi.creditservice.exceptions.CreditRequestNotFoundException;
 import net.sahmi.creditservice.exceptions.InvalidCreditRequestException;
 import net.sahmi.creditservice.repository.CreditRequestRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,9 +28,11 @@ public class CreditService {
     static final int MAX_REASON_LENGTH = 2000;
 
     private final CreditRequestRepository creditRequestRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public CreditService(CreditRequestRepository creditRequestRepository) {
+    public CreditService(CreditRequestRepository creditRequestRepository, ApplicationEventPublisher eventPublisher) {
         this.creditRequestRepository = creditRequestRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     // customerId vient du token ou de la liaison Telegram, jamais de la saisie du client
@@ -42,7 +46,7 @@ public class CreditService {
         check(durationMonths != null && durationMonths >= MIN_DURATION_MONTHS && durationMonths <= MAX_DURATION_MONTHS,
                 "La durée doit être entre " + MIN_DURATION_MONTHS + " et " + MAX_DURATION_MONTHS + " mois");
 
-        return creditRequestRepository.save(CreditRequest.builder()
+        return saveAndPublish(CreditRequest.builder()
                 .reference(newReference())
                 .customerId(customerId)
                 .amount(amount)
@@ -68,7 +72,7 @@ public class CreditService {
         creditRequest.setStatus(decision);
         creditRequest.setReason(reason.strip());
         creditRequest.setDecidedAt(Instant.now());
-        return creditRequestRepository.save(creditRequest);
+        return saveAndPublish(creditRequest);
     }
 
     @Transactional(readOnly = true)
@@ -93,6 +97,13 @@ public class CreditService {
     @Transactional(readOnly = true)
     public List<CreditRequest> findAll() {
         return creditRequestRepository.findAll(Sort.by(Sort.Direction.DESC, "requestedAt"));
+    }
+
+    // CreditEventPublisher envoie l'événement à Kafka une fois la transaction validée
+    private CreditRequest saveAndPublish(CreditRequest creditRequest) {
+        CreditRequest saved = creditRequestRepository.save(creditRequest);
+        eventPublisher.publishEvent(CreditEvent.from(saved));
+        return saved;
     }
 
     private String newReference() {
