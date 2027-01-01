@@ -1,5 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import {RouterLink, RouterOutlet} from '@angular/router';
+import {AuthService} from './services/auth';
 
 @Component({
   imports: [RouterOutlet, RouterLink],
@@ -8,5 +9,6 @@ import {RouterLink, RouterOutlet} from '@angular/router';
   templateUrl: './app.html',
 })
 export class App {
+  protected authService = inject(AuthService);
   protected readonly title = signal('angular-front');
 }
