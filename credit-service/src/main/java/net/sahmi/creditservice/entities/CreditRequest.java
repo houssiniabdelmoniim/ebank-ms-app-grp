@@ -33,4 +33,7 @@ public class CreditRequest {
     @Column(nullable = false)
     private Instant requestedAt;
     private Instant decidedAt;
+    // Empêche deux conseillers de traiter la même demande en même temps
+    @Version
+    private Long version;
 }
