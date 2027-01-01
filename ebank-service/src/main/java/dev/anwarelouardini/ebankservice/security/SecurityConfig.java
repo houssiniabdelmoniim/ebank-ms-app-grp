@@ -26,6 +26,8 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/actuator/health", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/h2-console/**").permitAll()
                         .requestMatchers("/mcp/**").hasRole("SERVICE")
+                        // Un client ne lit pas les opérations ici : il passe par ses relevés
+                        .requestMatchers(HttpMethod.GET, "/accounts/*/operations").hasAnyRole("CONSEILLER", "SERVICE")
                         .requestMatchers(HttpMethod.GET, "/accounts/**").hasAnyRole("CLIENT", "CONSEILLER", "SERVICE")
                         .requestMatchers(HttpMethod.POST, "/accounts").hasRole("CONSEILLER")
                         .anyRequest().denyAll())
