@@ -1,0 +1,110 @@
+<div class="p-3">
+  @if (selectedId() === undefined) {
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="h4 mb-0">Mes relevés</h1>
+      <button (click)="releves.reload()" [disabled]="releves.isLoading()" class="btn btn-outline-primary btn-sm" type="button">
+        <i class="bi bi-arrow-clockwise"></i> Actualiser
+      </button>
+    </div>
+
+    @if (releves.error()) {
+      <div class="alert alert-danger">Impossible de charger vos relevés. Réessayez dans un instant.</div>
+    } @else if (releves.hasValue()) {
+      @if (releves.value().length === 0) {
+        <p class="text-secondary">Aucun relevé pour le moment. Le relevé d'un mois est disponible au début du mois suivant.</p>
+      } @else {
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+            <tr>
+              <th>Mois</th>
+              <th>Compte</th>
+              <th class="text-end d-none d-sm-table-cell">Solde de début</th>
+              <th class="text-end">Solde de fin</th>
+              <th></th>
+            </tr>
+            </thead>
+            <tbody>
+              @for (releve of releves.value(); track releve.id) {
+                <tr>
+                  <td>{{ formatMonth(releve.month) }}</td>
+                  <td>{{ releve.accountId }} <small class="text-secondary">{{ formatType(releve.accountType) }}</small></td>
+                  <td class="text-end d-none d-sm-table-cell">{{ formatAmount(releve.openingBalance) }}</td>
+                  <td class="text-end">{{ formatAmount(releve.closingBalance) }}</td>
+                  <td class="text-end">
+                    <button (click)="selectedId.set(releve.id)" class="btn btn-outline-primary btn-sm" type="button"
+                            [attr.aria-label]="'Voir le relevé de ' + formatMonth(releve.month) + ' du compte ' + releve.accountId">
+                      Voir
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else {
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+    }
+  } @else {
+    <button (click)="selectedId.set(undefined)" class="btn btn-link ps-0 mb-2" type="button">
+      <i class="bi bi-arrow-left"></i> Mes relevés
+    </button>
+
+    @if (releve.error()) {
+      <div class="alert alert-danger">Impossible de charger ce relevé. Réessayez dans un instant.</div>
+    } @else if (releve.hasValue()) {
+      @let r = releve.value();
+      <h1 class="h4">Relevé de {{ formatMonth(r.month) }}</h1>
+      <p class="text-secondary">{{ formatType(r.accountType) }} {{ r.accountId }}</p>
+
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+          <tr>
+            <th>Date</th>
+            <th>Opération</th>
+            <th class="text-end">Débit</th>
+            <th class="text-end">Crédit</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr class="table-light">
+            <td colspan="3">Solde de début</td>
+            <td class="text-end">{{ formatAmount(r.openingBalance) }}</td>
+          </tr>
+            @for (line of r.lines; track $index) {
+              <tr>
+                <td>{{ line.operationDate | date: 'dd/MM/yyyy' }}</td>
+                <td>{{ line.label }}</td>
+                <td class="text-end">{{ line.type === 'DEBIT' ? formatAmount(line.amount) : '' }}</td>
+                <td class="text-end">{{ line.type === 'CREDIT' ? formatAmount(line.amount) : '' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td class="text-secondary" colspan="4">Aucune opération ce mois-ci.</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+          <tr>
+            <td colspan="2">Totaux</td>
+            <td class="text-end">{{ formatAmount(r.totalDebits) }}</td>
+            <td class="text-end">{{ formatAmount(r.totalCredits) }}</td>
+          </tr>
+          <tr class="table-light fw-bold">
+            <td colspan="3">Solde de fin</td>
+            <td class="text-end">{{ formatAmount(r.closingBalance) }}</td>
+          </tr>
+          </tfoot>
+        </table>
+      </div>
+    } @else {
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+    }
+  }
+</div>
