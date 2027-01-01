@@ -278,6 +278,8 @@ Le même agent est accessible depuis l'interface web (`/ebank-bot`), Discord et 
 
 Au démarrage, `customer-service` crée 3 clients (Ahmed, Ali, Mohammed) et `ebank-service` génère 5 comptes par client (`CURRENT-ACCOUNT` ou `SAVING-ACCOUNT`, solde aléatoire). Leurs bases H2 sont en mémoire : ces données sont réinitialisées à chaque redémarrage.
 
-## 👤 Auteur
+## 👤 Auteurs
 
 **Anwar El Ouardini** — [@anwarelouardini](https://github.com/anwarelouardini)
+
+**Abdelmoniim Houssini** — [@houssiniabdelmniim](https://github.com/houssiniabdelmoniim)
