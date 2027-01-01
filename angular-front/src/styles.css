@@ -1,3 +1,297 @@
 /* You can add global styles to this file, and also import other style files */
 @import "bootstrap/dist/css/bootstrap.min.css";
 @import "bootstrap-icons/font/bootstrap-icons.css";
+@import "@fontsource-variable/geist";
+
+:root {
+  --eb-blue: #2436ff;
+  --eb-ink: #0a1033;
+  --eb-soft: #56608a;
+  --eb-line: #e4e8f5;
+  --eb-ground: #f5f7fe;
+  --eb-tint: #eef0ff;
+  --eb-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --eb-spring: cubic-bezier(0.3, 1.4, 0.4, 1);
+  --bs-body-font-family: "Geist Variable", sans-serif;
+  --bs-body-color: var(--eb-ink);
+  --bs-link-color-rgb: 36, 54, 255;
+}
+
+body {
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: 3px solid var(--eb-blue);
+  outline-offset: 3px;
+}
+
+.eb-wrap {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 40px;
+}
+
+.eb-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  align-items: center;
+  gap: 32px;
+  min-height: 656px;
+}
+
+.eb-title {
+  margin: 0;
+  font-size: clamp(46px, 6.5vw, 84px);
+  line-height: 1.04;
+  font-weight: 350;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+.eb-soft {
+  color: var(--eb-soft);
+}
+
+.eb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px #cbd2ec;
+  color: var(--eb-ink);
+  font-weight: 550;
+  white-space: nowrap;
+  transition: background-color 0.2s, box-shadow 0.25s, transform 0.25s var(--eb-out);
+}
+
+.eb-btn:hover {
+  box-shadow: inset 0 0 0 1.5px var(--eb-ink);
+  transform: translateY(-2px);
+}
+
+.eb-btn:active {
+  transform: scale(0.97);
+}
+
+.eb-btn:disabled {
+  opacity: 0.55;
+  transform: none;
+}
+
+.eb-btn-main {
+  background: var(--eb-blue);
+  box-shadow: 0 10px 24px -10px rgba(36, 54, 255, 0.65);
+  color: #fff;
+}
+
+.eb-btn-main:hover {
+  background: #0f1fd6;
+  box-shadow: 0 18px 32px -12px rgba(36, 54, 255, 0.7);
+}
+
+.eb-steps {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+
+.eb-step {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 8px 20px -8px rgba(10, 16, 80, 0.35);
+  color: var(--eb-ink);
+  transition: transform 0.25s var(--eb-out);
+}
+
+.eb-step:hover {
+  transform: scale(1.08);
+}
+
+.eb-step:active {
+  transform: scale(0.94);
+}
+
+.eb-bento {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  gap: 16px;
+  padding-block: 72px;
+}
+
+.eb-tile {
+  position: relative;
+  padding: 32px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--eb-line);
+  overflow: hidden;
+}
+
+.eb-tile-pale {
+  background: var(--eb-ground);
+}
+
+.eb-tile h2 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* Filtre à onglets : --count onglets, celui de rang --active est choisi */
+.eb-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--count), 1fr);
+  width: min(100%, calc(var(--count) * 106px));
+  margin-top: 20px;
+  padding: 4px;
+  border-radius: 99px;
+  background: #eceffa;
+}
+
+.eb-tabs::before {
+  content: "";
+  position: absolute;
+  inset-block: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / var(--count));
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 0 4px 12px -4px rgba(10, 16, 80, 0.25);
+  transform: translateX(calc(var(--active) * 100%));
+  transition: transform 0.45s cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+
+.eb-tabs button {
+  position: relative;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--eb-soft);
+  font-size: 15px;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.eb-tabs button[aria-pressed="true"] {
+  color: var(--eb-ink);
+}
+
+/* Liste dont le fond glisse vers la ligne choisie, de rang --active */
+.eb-rows {
+  position: relative;
+  margin: 20px -12px 0;
+}
+
+.eb-rows::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--row-height);
+  border-radius: 16px;
+  background: var(--eb-tint);
+  transform: translateY(calc(var(--active) * 100%));
+  transition: transform 0.5s var(--eb-out);
+}
+
+.eb-row {
+  position: relative;
+  display: grid;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  height: var(--row-height);
+  padding: 0 12px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: var(--eb-ink);
+  text-align: left;
+}
+
+.eb-chip {
+  display: block;
+  width: 52px;
+  height: 34px;
+  border-radius: 7px;
+  background: linear-gradient(115deg, #1420d8 30%, #7d6bff 62%, #ff8fd0 82%, #ffbe7a);
+}
+
+.eb-chip-saving {
+  background: linear-gradient(115deg, #ffe3b8, #ff8fd0 45%, #9a8bff 72%, #bfe4ff);
+}
+
+.eb-up {
+  animation: eb-up 0.9s var(--eb-out) backwards;
+}
+
+.eb-late {
+  animation-delay: 0.1s;
+}
+
+@keyframes eb-up {
+  from {
+    transform: translateY(28px);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 1020px) {
+  .eb-wrap {
+    padding-inline: 20px;
+  }
+
+  .eb-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-top: 20px;
+  }
+
+  .eb-bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .eb-tile {
+    padding: 24px 20px;
+    border-radius: 20px;
+  }
+
+  .eb-rows {
+    margin-inline: -8px;
+  }
+
+  .eb-row {
+    gap: 12px;
+    padding-inline: 8px;
+  }
+
+  .eb-btn {
+    padding-inline: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
