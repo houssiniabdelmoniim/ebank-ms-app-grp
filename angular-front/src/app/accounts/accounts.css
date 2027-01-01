@@ -70,9 +70,6 @@ h1:not(.eb-title) {
 }
 
 .shares {
-  position: sticky;
-  top: 16px;
-  max-height: 530px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -92,8 +89,9 @@ h1:not(.eb-title) {
 
 .bars {
   display: flex;
+  flex: 1;
   gap: 10px;
-  height: 230px;
+  min-height: 230px;
 }
 
 .bars button {
