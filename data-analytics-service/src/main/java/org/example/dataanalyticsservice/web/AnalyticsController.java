@@ -52,10 +52,9 @@ public class AnalyticsController {
                 if (!inPeriod(credit, from, to)) continue;
 
                 switch (credit.status()) {
-                    case "EN_ATTENTE" -> pending++;
-                    case "ACCEPTEE" -> accepted++;
-                    case "REFUSEE" -> refused++;
-                    default -> { }
+                    case "ACCEPTED" -> accepted++;
+                    case "REFUSED" -> refused++;
+                    default -> pending++;
                 }
                 if (credit.decided() && credit.requestedAt() != null && credit.decidedAt() != null) {
                     totalMinutes += Duration.between(credit.requestedAt(), credit.decidedAt()).toMinutes();
