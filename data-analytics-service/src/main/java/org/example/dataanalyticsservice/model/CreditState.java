@@ -22,4 +22,7 @@ public record CreditState(String reference, String status,
     public boolean decided() {
         return isDecision(status);
     }
+    private static boolean isDecision(String value) {
+        return "ACCEPTED".equals(value) || "REFUSED".equals(value);
+    }
 }
