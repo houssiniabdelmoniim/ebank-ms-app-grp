@@ -93,6 +93,11 @@ export class RibbonScene {
     this.wake();
   }
 
+  unfold() {
+    this.open = 0.15;
+    this.pulse();
+  }
+
   wake() {
     if (this.frame || !this.observer) return;
     let before = performance.now();
