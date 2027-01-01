@@ -18,16 +18,20 @@ Application bancaire basée sur une **architecture microservices** (Spring Boot 
 
 | Module | Port | Rôle |
 |---|---|---|
+| `config-service` | 8888 | Spring Cloud Config : configuration commune et réglages de chaque service |
 | `discovery-service` | 8761 | Serveur Eureka (service discovery) |
-| `gateway-service` | 9999 | Spring Cloud Gateway (CORS ouvert, routage via Eureka) |
+| `gateway-service` | 9999 | Spring Cloud Gateway : vérifie le token Keycloak, CORS limité au front, routage via Eureka |
 | `customer-service` | 9000 | CRUD clients (JPA + H2), expose ses méthodes comme **outils MCP** |
 | `ebank-service` | 9001 | CRUD comptes bancaires (JPA + H2), appelle `customer-service` via **OpenFeign**, expose des **outils MCP** |
 | `ebank-bot` | 9002 | Agent IA (`ChatClient` + mémoire de conversation + outils MCP), endpoint `/chat`, bots Discord et Telegram |
-| `angular-front` | 4200 | Interface web : liste des comptes et chat avec l'agent |
+| `notification-service` | 9004 | Consomme les décisions de crédit depuis Kafka et expose les notifications du client |
+| `angular-front` | 4200 | Interface web : connexion, comptes, chat avec l'agent et notifications |
 
 ## 🛠️ Stack technique
 
-- **Back-end** : Java 21, Spring Boot 4.1, Spring Cloud 2025.1 (Eureka, Gateway, OpenFeign, Resilience4j), Spring Data JPA, H2, Lombok, springdoc-openapi
+- **Back-end** : Java 21, Spring Boot 4.1, Spring Cloud 2025.1 (Config, Eureka, Gateway, OpenFeign, Resilience4j), Spring Data JPA, H2, Lombok, springdoc-openapi
+- **Sécurité** : Keycloak 26 (OpenID Connect avec PKCE), Spring Security OAuth2 Resource Server
+- **Messages** : Apache Kafka 4.2, Spring Kafka
 - **IA** : Spring AI 2.0 (OpenAI `gpt-4o-mini`), Model Context Protocol (MCP) client/serveur en *streamable HTTP*
 - **Front-end** : Angular 22, Bootstrap 5, ngx-markdown (+ KaTeX) pour le rendu des réponses de l'agent
 - **Bots** : Discord, Telegram
@@ -36,28 +40,44 @@ Application bancaire basée sur une **architecture microservices** (Spring Boot 
 
 - JDK 21
 - Node.js + npm
+- Docker (pour Keycloak et Kafka)
 - Une clé API OpenAI (pour `ebank-bot`)
 - (Optionnel) un token Discord et/ou Telegram
 
 ## 🚀 Démarrage
 
-Lancer les services dans cet ordre (chacun dans son terminal) :
+Lancer d'abord Keycloak et Kafka, depuis la racine du projet :
 
 ```bash
-# 1. Service discovery
+docker run -d --name ebank-keycloak -p 8180:8080 \
+  -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin \
+  -v "$PWD/keycloak:/opt/keycloak/data/import:ro" \
+  quay.io/keycloak/keycloak:26.8.4 start-dev --import-realm
+
+docker run -d --name ebank-kafka -p 9092:9092 apache/kafka:4.2.2
+```
+
+Lancer ensuite les services dans cet ordre (chacun dans son terminal). `config-service` doit être prêt avant les autres, car ils lui demandent leur configuration au démarrage :
+
+```bash
+# 1. Configuration
+cd config-service && ./mvnw spring-boot:run
+
+# 2. Service discovery
 cd discovery-service && ./mvnw spring-boot:run
 
-# 2. Services métier
+# 3. Services métier
 cd customer-service && ./mvnw spring-boot:run
 cd ebank-service    && ./mvnw spring-boot:run
+cd notification-service && ./mvnw spring-boot:run
 
-# 3. Gateway
+# 4. Gateway
 cd gateway-service  && ./mvnw spring-boot:run
 
-# 4. Agent IA (variables d'environnement requises, voir ci-dessous)
+# 5. Agent IA (variables d'environnement requises, voir ci-dessous)
 cd ebank-bot        && ./mvnw spring-boot:run
 
-# 5. Front Angular
+# 6. Front Angular
 cd angular-front && npm install && npm start
 ```
 
