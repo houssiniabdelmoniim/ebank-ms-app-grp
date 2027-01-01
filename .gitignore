@@ -40,3 +40,11 @@ node_modules/
 
 ### Base H2 locale ###
 /data/
+
+### Secrets ###
+.env
+.env.*
+!.env.example
+
+### Journaux ###
+*.log
