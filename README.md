@@ -146,7 +146,7 @@ La page de connexion utilise le thème `ebank`, rangé dans `keycloak/themes`. S
 | `client2` | `client2` | `CLIENT` |
 | `conseiller1` | `conseiller1` | `CONSEILLER` |
 
-Ces comptes sont fictifs et réservés à la démonstration locale. Après plusieurs mots de passe faux, Keycloak bloque le compte pendant un moment.
+Ces comptes sont fictifs et réservés à la démonstration locale.
 
 | Client Keycloak | Usage |
 |---|---|
