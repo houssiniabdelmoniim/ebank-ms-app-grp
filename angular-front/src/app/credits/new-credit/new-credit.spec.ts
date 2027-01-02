@@ -3,10 +3,15 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { environment } from '../../../environments/environment';
+import { CreditRequest } from '../../model/credit.model';
 import { NewCredit } from './new-credit';
 
 describe('NewCredit', () => {
   const url = `${environment.gatewayUrl}/CREDIT-SERVICE/credits`;
+  const created: CreditRequest = {
+    reference: 'CR-1', amount: 50000, durationMonths: 24, channel: 'ANGULAR',
+    status: 'PENDING', requestedAt: '2027-01-02T10:00:00Z',
+  };
   let fixture: ComponentFixture<NewCredit>;
   let page: HTMLElement;
   let backend: HttpTestingController;
@@ -49,7 +54,7 @@ describe('NewCredit', () => {
     await click('Confirmer');
     const request = backend.expectOne(url);
     expect(request.request.body).toEqual({ amount: 50000, durationMonths: 24 });
-    request.flush({ reference: 'CR-1' }, { status: 201, statusText: 'Created' });
+    request.flush(created, { status: 201, statusText: 'Created' });
     await fixture.whenStable();
     expect(page.textContent).toContain('CR-1');
   });
@@ -91,7 +96,7 @@ describe('NewCredit', () => {
     await click('Confirmer');
     await click('Envoi');
 
-    backend.expectOne(url).flush({ reference: 'CR-1' });
+    backend.expectOne(url).flush(created);
   });
 
   it('affiche le message de credit-service', async () => {

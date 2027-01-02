@@ -25,7 +25,7 @@
   </div>
 
   <app-credit-card
-    [name]="reference() || 'Votre projet'"
+    [name]="sent()?.reference ?? 'Votre projet'"
     [amount]="amount() ?? 0"
     [months]="months() ?? 0"
     [status]="step() === 'done' ? 'PENDING' : undefined"
@@ -88,7 +88,7 @@
       }
       @case ('done') {
         <h2>Votre référence</h2>
-        <p class="reference">{{ reference() }}</p>
+        <p class="reference">{{ sent()?.reference }}</p>
         <div class="actions">
           <a class="eb-btn eb-btn-main" routerLink="/credits">Voir mes demandes</a>
           <button (click)="restart()" class="eb-btn" type="button">Nouvelle demande</button>
@@ -97,7 +97,12 @@
     }
   </section>
 
-  @if (payment() && step() !== 'done') {
+  @if (sent(); as credit) {
+    <section class="eb-tile eb-tile-pale" aria-label="Suivi de la demande">
+      <h2>La suite</h2>
+      <app-credit-progress [credit]="credit" />
+    </section>
+  } @else if (payment()) {
     <section class="eb-tile eb-tile-pale schedule" aria-label="Reste à rembourser">
       <h2>Reste à rembourser</h2>
       <app-credit-schedule [amount]="amount()!" [months]="months()!" />

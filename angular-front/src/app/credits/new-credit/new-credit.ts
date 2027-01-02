@@ -17,6 +17,7 @@ import { RibbonScene } from '../../services/ribbon-scene';
 import { CreditCard } from '../credit-card/credit-card';
 import { CreditCost } from '../credit-cost/credit-cost';
 import { CreditField } from '../credit-field/credit-field';
+import { CreditProgress } from '../credit-progress/credit-progress';
 import { CreditSchedule } from '../credit-schedule/credit-schedule';
 
 const { minAmount, maxAmount, minMonths, maxMonths } = CREDIT_LIMITS;
@@ -25,7 +26,7 @@ const { minAmount, maxAmount, minMonths, maxMonths } = CREDIT_LIMITS;
 const START = { amount: 50000, months: 24 };
 
 @Component({
-  imports: [CreditCard, CreditCost, CreditField, CreditSchedule, FormsModule, RollingAmount, RouterLink],
+  imports: [CreditCard, CreditCost, CreditField, CreditProgress, CreditSchedule, FormsModule, RollingAmount, RouterLink],
   selector: 'app-new-credit',
   styleUrl: './new-credit.css',
   templateUrl: './new-credit.html',
@@ -46,7 +47,7 @@ export class NewCredit {
   protected checked = signal(false);
   protected sending = signal(false);
   protected error = signal('');
-  protected reference = signal('');
+  protected sent = signal<CreditRequest | null>(null);
 
   protected amountError = computed(() => {
     const amount = this.amount();
@@ -91,7 +92,7 @@ export class NewCredit {
       })
       .subscribe({
         next: (credit) => {
-          this.reference.set(credit.reference);
+          this.sent.set(credit);
           this.sending.set(false);
           this.step.set('done');
         },
@@ -109,7 +110,7 @@ export class NewCredit {
   protected restart() {
     this.amount.set(START.amount);
     this.months.set(START.months);
-    this.reference.set('');
+    this.sent.set(null);
     this.checked.set(false);
     this.step.set('form');
   }
