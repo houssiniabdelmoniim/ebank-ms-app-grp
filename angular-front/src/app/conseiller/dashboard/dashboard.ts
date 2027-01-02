@@ -15,19 +15,48 @@ interface CreditStats {
   imports: [DecimalPipe, FormsModule],
   selector: 'app-dashboard',
   styles: `
-    .page { padding-block: 72px; }
-    .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin-block: 28px; }
-    label { display: grid; gap: 6px; }
-    input { min-height: 50px; padding: 0 16px; border: 1px solid var(--eb-line); border-radius: 16px; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-    .stats strong { display: block; font-size: 44px; font-weight: 400; }
+    .page {
+      padding-block: 72px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 16px;
+      margin-block: 28px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+    }
+
+    input {
+      min-height: 50px;
+      padding: 0 16px;
+      border: 1px solid var(--eb-line);
+      border-radius: 16px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .stats strong {
+      display: block;
+      font-size: 44px;
+      font-weight: 400;
+    }
   `,
   template: `
     <section class="eb-wrap page">
       <h1 class="eb-title">Tableau de bord</h1>
       <div class="filters">
-        <label>Du <input [(ngModel)]="from" type="date" /></label>
-        <label>Au <input [(ngModel)]="to" type="date" /></label>
+        <label>Du <input [(ngModel)]="from" type="date"/></label>
+        <label>Au <input [(ngModel)]="to" type="date"/></label>
         <button (click)="stats.reload()" class="eb-btn" type="button">Actualiser</button>
       </div>
       @if (stats.error()) {
@@ -46,6 +75,7 @@ interface CreditStats {
       }
     </section>
   `,
+  standalone: true
 })
 export class Dashboard {
   protected from = signal('');
