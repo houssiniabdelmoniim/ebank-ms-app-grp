@@ -7,12 +7,15 @@ uniform vec4 shape;
 uniform float time, flow, layer, wide;
 vec2 path(float u) {
   float s = u * 2.4 - 1.2;
-  vec2 c = vec2(shape.x + s * shape.z + .22 * sin(s * 2.3 + time * .22 + layer * .5), shape.y - s * shape.w + .2 * sin(s * 2.9 - time * .18 + layer));
-  return c + pull * exp(-s * s * 2.2) * .16;
+  vec2 slope = vec2(shape.z, -shape.w), along = normalize(slope);
+  vec2 wave = vec2(.2 * sin(s * 1.3 + time * .22 + layer * .5), .16 * sin(s * 1.7 - time * .18 + layer));
+  // La vague agit surtout sur les côtés : si elle fait reculer le ruban, il se retourne et paraît cassé
+  wave -= along * dot(wave, along) * .8;
+  return shape.xy + s * slope + wave + pull * exp(-s * s * 2.2) * .16;
 }
 void main() {
   float u = a.x, v = a.y;
-  vec2 c = path(u), d = normalize(path(u + .01) - path(u - .01)), n = vec2(-d.y, d.x);
+  vec2 c = path(u), d = normalize(path(u + .15) - path(u - .15)), n = vec2(-d.y, d.x);
   float base = .5 + layer * .55 + 1.5 * sin(u * 4.1 + time * .25 + layer * 1.3 + flow) , k = 1.7 + .7 * sin(u * 3. - time * .2 + layer);
   float w = wide * mix(.34, .62, smoothstep(0., 1., u)) * (1. - layer * .12);
   float off = w * (sin(base + k * v) - sin(base - k * .1)) / k * 1.6;
@@ -47,7 +50,7 @@ void main() {
   c += (thread - .5) * (.1 + .16 * graze);
   c = mix(c, vec3(1.), pow(graze, 5.) * .75);
   c = mix(c, mix(tint[2], tint[3], .45), smoothstep(.1, -1., face) * .5);
-  float edge = smoothstep(1., .93, abs(v)), ends = smoothstep(0., .1, u) * smoothstep(1., .94, u) * smoothstep(u - .12, u, open * 1.14);
+  float edge = smoothstep(1., .93, abs(v)), ends = smoothstep(0., .22, u) * smoothstep(1., .8, u) * smoothstep(u - .12, u, open * 1.14);
   float alpha = edge * ends * mix(.97, .74, layer * .5);
   gl_FragColor = vec4(clamp(c, 0., 1.) * alpha, alpha);
 }

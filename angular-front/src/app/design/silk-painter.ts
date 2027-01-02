@@ -23,7 +23,12 @@ export class SilkPainter {
   private uniforms: Record<string, WebGLUniformLocation | null> = {};
 
   constructor() {
-    if (this.gl) this.prepare(this.gl);
+    const { gl, canvas } = this;
+    if (!gl) return;
+    this.prepare(gl);
+    // Le navigateur peut couper WebGL, par exemple pendant une mise en veille
+    canvas.addEventListener('webglcontextlost', (event) => event.preventDefault());
+    canvas.addEventListener('webglcontextrestored', () => this.prepare(gl));
   }
 
   get ready() {
