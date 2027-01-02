@@ -370,6 +370,7 @@ Ces deux pages sont réservées au rôle `CLIENT` et appellent `credit-service` 
 
 | Capture | Explication |
 |:--:|---|
+| ![Simulateur](docs/screenshots/credit-simulateur.jpg) | **Simulateur** (`/credits/nouvelle-demande`)<br>Le client choisit le montant et la durée avec les curseurs ou au clavier. La carte, la mensualité estimée et les graphiques changent en direct. |
 | ![Récapitulatif](docs/screenshots/credit-confirmation.jpg) | **Confirmation** (`/credits/nouvelle-demande`)<br>Le client saisit le montant et la durée, puis vérifie le récapitulatif. Rien n'est envoyé avant le clic sur « Confirmer la demande ». |
 | ![Référence](docs/screenshots/credit-reference.jpg) | **Référence**<br>La demande est enregistrée et sa référence s'affiche. |
 | ![Statut](docs/screenshots/credit-statut.jpg) | **Statut d'une demande** (`/credits`)<br>La page montre le statut de la demande choisie, le motif du conseiller, le montant, la durée, le canal et les dates. |
