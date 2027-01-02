@@ -28,6 +28,7 @@ Application bancaire basée sur une **architecture microservices** (Spring Boot 
 | `customer-service` | 9000 | CRUD clients (JPA + H2), expose ses méthodes comme **outils MCP** |
 | `ebank-service` | 9001 | CRUD comptes bancaires (JPA + H2), appelle `customer-service` via **OpenFeign**, expose des **outils MCP** |
 | `ebank-bot` | 9002 | Agent IA (`ChatClient` + mémoire de conversation + outils MCP), endpoint `/chat`, bots Discord et Telegram |
+| `credit-service` | 9003 | Demandes de crédit : dépôt, décision du conseiller, événements Kafka, liaison Telegram et **outils MCP** |
 | `notification-service` | 9004 | Consomme les décisions de crédit depuis Kafka et expose les notifications du client |
 | `data-analytics-service` | 8060 | Kafka Streams : statistiques des demandes de crédit |
 | `angular-front` | 4200 | Interface web : connexion, comptes, chat avec l'agent et notifications |
@@ -75,6 +76,7 @@ cd discovery-service && ./mvnw spring-boot:run
 # 3. Services métier
 cd customer-service && ./mvnw spring-boot:run
 cd ebank-service    && ./mvnw spring-boot:run
+cd credit-service && ./mvnw spring-boot:run
 cd notification-service && ./mvnw spring-boot:run
 cd data-analytics-service && ./mvnw spring-boot:run
 
@@ -115,6 +117,7 @@ export TELEGRAM_TOKEN=...
 | http://localhost:8761 | Dashboard Eureka |
 | http://localhost:9999/EBANK-SERVICE/accounts | Comptes via la gateway (token requis) |
 | http://localhost:9999/EBANK-BOT/chat?query=Bonjour | Chat avec l'agent via la gateway (token requis) |
+| http://localhost:9999/CREDIT-SERVICE/credits/me | Mes demandes de crédit via la gateway (token requis) |
 | http://localhost:9999/NOTIFICATION-SERVICE/notifications/me | Mes notifications via la gateway (token requis) |
 | http://localhost:8180 | Keycloak |
 | http://localhost:8888/notification-service/default | Configuration reçue par un service |
@@ -156,6 +159,11 @@ Ces comptes sont fictifs et réservés à la démonstration locale.
 | POST `/customers` | non | oui | non |
 | GET `/accounts` et `/accounts/{id}` | ses comptes | oui | oui |
 | POST `/accounts` | non | oui | non |
+| POST `/credits` et GET `/credits/me` | oui | non | non |
+| GET `/credits` et PUT `/credits/{ref}/decision` | non | oui | non |
+| GET `/credits/{ref}` | ses demandes | oui | non |
+| POST `/telegram/code` | oui | non | non |
+| POST `/telegram/link` | non | non | oui |
 | GET `/notifications/me` | oui | non | non |
 | GET `/chat` et `/chatStream` | oui | oui | non |
 | `/mcp` | non | non | oui |
@@ -165,6 +173,92 @@ Le rôle `SERVICE` est réservé aux appels entre microservices : `ebank-service
 - Un client ne voit que ses comptes. Le lien entre son `sub` et son id de client est dans `config-repo/application.properties` (`ebank.customers`).
 - L'assistant suit les mêmes droits : un conseiller dispose de tous les outils, un client seulement de ceux qui lisent ses comptes, avec un id imposé par le serveur. Sur Discord et Telegram, l'identité n'est pas encore vérifiée : le bot n'a donc accès à aucune donnée de la banque.
 - `config-service` répond seulement depuis la machine locale. Pour l'ouvrir, par exemple dans Docker : `CONFIG_SERVER_ADDRESS=0.0.0.0`.
+
+## 💳 Demandes de crédit
+
+`credit-service` enregistre les demandes de crédit dans sa propre base. Une demande vient du site (canal `ANGULAR`) ou du bot (canal `TELEGRAM`), et les deux canaux passent par les mêmes règles.
+
+```mermaid
+flowchart LR
+    A[Client, token Keycloak] -->|POST /credits| C[credit-service]
+    T[ebank-bot, Telegram] -->|outils MCP| C
+    V[Conseiller] -->|PUT /credits/ref/decision| C
+    C --> D[(Base des demandes)]
+    C -->|credit-requested| K[Kafka]
+    C -->|credit-decided| K
+```
+
+### Règles
+
+- Le montant est entre 1 000 et 1 000 000, la durée entre 6 et 120 mois.
+- Une demande commence au statut `PENDING`. Le conseiller la passe à `ACCEPTED` ou `REFUSED`, avec un motif obligatoire.
+- Une demande traitée ne change plus. Si deux conseillers décident en même temps, seule la première décision est gardée.
+- Le client est toujours le `sub` du token, même si la requête contient un autre `customerId`.
+
+| Erreur | Code |
+|---|---|
+| Montant, durée ou motif invalide | 400 |
+| Demande inconnue, ou demande d'un autre client | 404 |
+| Demande déjà traitée | 409 |
+
+Le message à afficher est dans le champ `detail` de la réponse.
+
+### Événements Kafka
+
+| Topic | Envoyé | `status` |
+|---|---|---|
+| `credit-requested` | après le dépôt | `PENDING` |
+| `credit-decided` | après la décision | `ACCEPTED` ou `REFUSED` |
+
+Les deux topics ont le même format, décrit dans [Notifications](#-notifications). L'événement part seulement après l'enregistrement en base, avec la référence comme clé et un `eventId` unique. Si Kafka est arrêté, la demande est enregistrée quand même, mais son événement peut être perdu : l'erreur est alors écrite dans les journaux.
+
+### Liaison Telegram
+
+1. Le client connecté demande un code avec `POST /telegram/code` : 6 chiffres, valable 5 minutes, utilisable une seule fois.
+2. Le bot envoie ce code et le `chatId` de la conversation à `POST /telegram/link`, avec son token `SERVICE`.
+3. `credit-service` garde l'association `chatId` → `sub`. Un client a un seul Telegram, et les groupes sont refusés.
+
+### Outils MCP
+
+| Outil | Rôle |
+|---|---|
+| `deposerDemandeCredit` | Déposer une demande pour le client lié au chat |
+| `suivreDemandesCredit` | Lister ses demandes, avec leur statut et leur motif |
+
+Le bot transmet le `chatId` dans les métadonnées de l'appel MCP (`_meta`). Ce n'est pas un paramètre de l'outil : le modèle d'IA ne le voit pas et ne peut pas agir au nom d'un autre client.
+
+### Essayer l'API
+
+```bash
+token() {
+  curl -s http://localhost:8180/realms/ebank/protocol/openid-connect/token \
+    -d grant_type=password -d client_id=ebank-test -d username=$1 -d password=$1 \
+    | sed 's/.*"access_token":"\([^"]*\)".*/\1/'
+}
+API=http://localhost:9999/CREDIT-SERVICE
+
+# Le client dépose une demande
+REF=$(curl -s -X POST $API/credits -H "Authorization: Bearer $(token client1)" \
+  -H "Content-Type: application/json" -d '{"amount": 50000, "durationMonths": 24}' \
+  | sed 's/.*"reference":"\([^"]*\)".*/\1/')
+echo $REF
+
+# Le conseiller accepte la demande
+curl -i -X PUT $API/credits/$REF/decision -H "Authorization: Bearer $(token conseiller1)" \
+  -H "Content-Type: application/json" -d '{"status": "ACCEPTED", "reason": "Dossier complet"}'
+
+# Le client voit la décision
+curl -i $API/credits/me -H "Authorization: Bearer $(token client1)"
+```
+
+| Scénario | Résultat attendu |
+|---|---|
+| Ouvrir la demande de `client1` avec `client2` | 404 |
+| Décider avec `client1` | 403 |
+| Décider une deuxième fois | 409 |
+| Déposer un montant de 10 | 400, avec le message de la règle |
+
+Les tests se lancent avec `./mvnw test` dans `credit-service` : Kafka y est simulé, Docker n'est pas nécessaire.
 
 ## 🔔 Notifications
 
@@ -245,6 +339,18 @@ curl -i -H "Authorization: Bearer $TOKEN" http://localhost:9999/NOTIFICATION-SER
 | GET | `/accounts` | Liste des comptes |
 | GET | `/accounts/{id}` | Compte par id (avec les infos du client) |
 | POST | `/accounts` | Créer un compte |
+
+**credit-service**
+
+| Méthode | Route | Rôle | Description |
+|---|---|---|---|
+| POST | `/credits` | `CLIENT` | Déposer une demande |
+| GET | `/credits/me` | `CLIENT` | Demandes du client connecté |
+| GET | `/credits` | `CONSEILLER` | Toutes les demandes |
+| GET | `/credits/{ref}` | `CLIENT`, `CONSEILLER` | Une demande (un client ne voit que les siennes) |
+| PUT | `/credits/{ref}/decision` | `CONSEILLER` | Accepter ou refuser, avec un motif |
+| POST | `/telegram/code` | `CLIENT` | Obtenir un code de liaison Telegram |
+| POST | `/telegram/link` | `SERVICE` | Lier un chat Telegram au client du code |
 
 **notification-service**
 
