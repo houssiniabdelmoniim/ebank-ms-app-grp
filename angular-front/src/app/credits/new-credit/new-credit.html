@@ -20,9 +20,19 @@
     }
   </div>
 
-  <div class="eb-tile panel">
+  <app-credit-card
+    [name]="reference() || 'Votre projet'"
+    [amount]="amount() ?? 0"
+    [months]="months() ?? 0"
+    [status]="step() === 'done' ? 'PENDING' : undefined"
+  />
+</section>
+
+<div class="eb-wrap eb-bento">
+  <section class="eb-tile" aria-label="Votre demande">
     @switch (step()) {
       @case ('form') {
+        <h2>Votre projet</h2>
         <form (ngSubmit)="review()" novalidate>
           <app-credit-field
             [(value)]="amount"
@@ -89,5 +99,5 @@
         </div>
       }
     }
-  </div>
-</section>
+  </section>
+</div>

@@ -1,16 +1,22 @@
+/* Plus court que sur les autres pages, pour voir le formulaire sans défiler */
+.eb-hero {
+  min-height: 470px;
+}
+
+.eb-bento {
+  padding-top: 24px;
+}
+
 .intro {
   max-width: 440px;
   margin: 28px 0 0;
   font-size: 18px;
 }
 
-.panel {
-  box-shadow: inset 0 0 0 1px var(--eb-line), 0 30px 60px -30px rgba(10, 16, 80, 0.35);
-}
-
 form {
   display: grid;
-  gap: 24px;
+  gap: 28px;
+  margin-top: 24px;
 }
 
 .help {
@@ -60,12 +66,4 @@ dd {
   font-size: 30px;
   font-weight: 550;
   letter-spacing: -0.02em;
-}
-
-@media (max-width: 1020px) {
-  .eb-hero {
-    align-content: start;
-    gap: 32px;
-    padding-bottom: 48px;
-  }
 }

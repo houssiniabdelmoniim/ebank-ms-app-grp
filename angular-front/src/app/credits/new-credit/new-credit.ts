@@ -13,6 +13,7 @@ import {
   monthlyPayment,
 } from '../../model/credit.model';
 import { RibbonScene } from '../../services/ribbon-scene';
+import { CreditCard } from '../credit-card/credit-card';
 import { CreditField } from '../credit-field/credit-field';
 
 const { minAmount, maxAmount, minMonths, maxMonths } = CREDIT_LIMITS;
@@ -21,7 +22,7 @@ const { minAmount, maxAmount, minMonths, maxMonths } = CREDIT_LIMITS;
 const START = { amount: 50000, months: 24 };
 
 @Component({
-  imports: [CreditField, FormsModule, RouterLink],
+  imports: [CreditCard, CreditField, FormsModule, RouterLink],
   selector: 'app-new-credit',
   styleUrl: './new-credit.css',
   templateUrl: './new-credit.html',
@@ -105,6 +106,7 @@ export class NewCredit {
   protected restart() {
     this.amount.set(START.amount);
     this.months.set(START.months);
+    this.reference.set('');
     this.checked.set(false);
     this.step.set('form');
   }
