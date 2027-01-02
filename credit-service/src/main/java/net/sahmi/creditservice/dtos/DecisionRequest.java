@@ -7,7 +7,7 @@ public record DecisionRequest(
         @Schema(description = "ACCEPTED ou REFUSED", example = "ACCEPTED", allowableValues = {"ACCEPTED", "REFUSED"},
                 requiredMode = Schema.RequiredMode.REQUIRED)
         CreditStatus status,
-        @Schema(description = "Motif affichÃ© au client", example = "Dossier complet", maxLength = 2000,
+        @Schema(description = "Motif affiché au client", example = "Dossier complet", maxLength = 2000,
                 requiredMode = Schema.RequiredMode.REQUIRED)
         String reason) {
 }
