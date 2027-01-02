@@ -47,3 +47,6 @@ interface CreditStats {
     </section>
   `,
 })
+export class Dashboard {
+
+}
