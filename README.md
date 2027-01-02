@@ -182,7 +182,7 @@ Ces comptes sont fictifs et réservés à la démonstration locale.
 Le rôle `SERVICE` est réservé aux appels entre microservices : `ebank-service` obtient son propre token pour lire les clients dans `customer-service`, `releves-service` pour lire les comptes dans `ebank-service`, et `ebank-bot` pour appeler les outils MCP.
 
 - Un client ne voit que ses comptes. Le lien entre son `sub` et son id de client est dans `config-repo/application.properties` (`ebank.customers`).
-- L'assistant suit les mêmes droits : un conseiller dispose de tous les outils, un client seulement de ceux qui lisent ses comptes, avec un id imposé par le serveur. Sur Discord et Telegram, l'identité n'est pas encore vérifiée : le bot n'a donc accès à aucune donnée de la banque.
+- L'assistant suit les mêmes droits : un conseiller dispose de tous les outils, un client seulement de ceux qui lisent ses comptes, avec un id imposé par le serveur. Sur Discord et Telegram, l'assistant ne connaît pas l'identité de la personne : il n'a donc accès à aucune donnée de la banque. Seul le parcours de crédit de Telegram agit pour un client, une fois son chat lié.
 - `config-service` répond seulement depuis la machine locale. Pour l'ouvrir, par exemple dans Docker : `CONFIG_SERVER_ADDRESS=0.0.0.0`.
 
 ## 💳 Demandes de crédit
@@ -362,6 +362,10 @@ Dans Angular, la page `/lier-telegram` demande un code à `credit-service` et af
 | `NON` ou `/annuler` | Abandonner : rien n'est déposé |
 | `/suivi` | Voir ses demandes, leur statut et le motif de la décision |
 
+| Dépôt confirmé par OUI | Suivi, puis demande abandonnée avec NON |
+|:--:|:--:|
+| ![Dépôt sur Telegram](docs/screenshots/telegram-depot.jpg) | ![Suivi et abandon sur Telegram](docs/screenshots/telegram-abandon.jpg) |
+
 - Ce parcours est écrit dans `CreditConversation`, sans le modèle d'IA. L'assistant n'a pas accès aux outils de crédit : il ne peut pas déposer une demande à la place du client.
 - Le bot transmet le `chatId` donné par Telegram. `credit-service` en déduit le client.
 - Une demande sans réponse pendant 10 minutes est oubliée, et un redémarrage du bot efface les demandes en cours.
@@ -491,3 +495,5 @@ Au démarrage, `customer-service` crée 3 clients (Ahmed, Ali, Mohammed) et `eba
 **Anwar El Ouardini** — [@anwarelouardini](https://github.com/anwarelouardini)
 
 **Abdelmoniim Houssini** — [@houssiniabdelmoniim](https://github.com/houssiniabdelmoniim)
+
+**Oussama Ougui** — [@oussamaougui-OG](https://github.com/oussamaougui-OG)
