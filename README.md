@@ -378,7 +378,7 @@ Ces deux pages sont réservées au rôle `CLIENT` et appellent `credit-service` 
 
 Le formulaire vérifie les mêmes limites que `credit-service`, qui les contrôle toujours de son côté. Si la réponse du service n'arrive pas, la page conseille de regarder la liste avant de recommencer, pour ne pas déposer la demande deux fois.
 
-La mensualité affichée est une estimation, calculée dans la page avec un taux d'exemple de 5 % par an. Elle n'est pas envoyée à `credit-service`.
+La mensualité, le reste à rembourser et les intérêts sont des estimations, calculées dans la page avec un taux d'exemple de 5 % par an. Elles ne sont pas envoyées à `credit-service`.
 
 Les tests des pages se lancent avec `npm test` dans `angular-front`.
 
