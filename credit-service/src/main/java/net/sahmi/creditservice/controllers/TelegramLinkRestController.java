@@ -1,5 +1,7 @@
 package net.sahmi.creditservice.controllers;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import net.sahmi.creditservice.dtos.TelegramCodeResponse;
 import net.sahmi.creditservice.dtos.TelegramLinkRequest;
 import net.sahmi.creditservice.service.TelegramLinkService;
@@ -10,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/telegram")
+@Tag(name = "Liaison Telegram")
 public class TelegramLinkRestController {
 
     private final TelegramLinkService telegramLinkService;
@@ -19,6 +22,8 @@ public class TelegramLinkRestController {
     }
 
     // Appelé depuis Angular par le client connecté
+    @Operation(summary = "Obtenir un code de liaison",
+            description = "Rôle CLIENT. 6 chiffres, valables 5 minutes, utilisables une seule fois.")
     @PostMapping("/code")
     @ResponseStatus(HttpStatus.CREATED)
     public TelegramCodeResponse createCode(@AuthenticationPrincipal Jwt jwt) {
@@ -26,6 +31,8 @@ public class TelegramLinkRestController {
     }
 
     // Appelé par ebank-bot quand l'utilisateur tape /lier ; le chatId vient de Telegram, pas du texte du chat
+    @Operation(summary = "Lier un chat Telegram au client du code",
+            description = "Rôle SERVICE. Appelé par ebank-bot quand l'utilisateur tape /lier.")
     @PostMapping("/link")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void link(@RequestBody TelegramLinkRequest request) {
