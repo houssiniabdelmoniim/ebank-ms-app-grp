@@ -2,6 +2,7 @@ import { ApplicationRef, inject, Service } from '@angular/core';
 import { RibbonScene } from './ribbon-scene';
 
 const MAX_WAIT = 8000;
+const MAX_ENTRANCE = 2500;
 const FLIGHT: KeyframeAnimationOptions = { duration: 900, easing: 'cubic-bezier(.45, 0, .1, 1)', fill: 'forwards' };
 const FADE: KeyframeAnimationOptions = { duration: 200, fill: 'forwards' };
 const CURTAIN = 'linear-gradient(105deg, #000 40%, transparent 60%)';
@@ -24,6 +25,12 @@ export class SplashScreen {
     if (this.scene.isCalm) await splash.animate({ opacity: 0 }, FADE).finished;
     else await this.flyToHeader(splash, logo);
     splash.remove();
+  }
+
+  // La redirection vers Keycloak quitte la page : sans cette attente, elle coupe le logo en plein mouvement
+  async entrance() {
+    const logo = document.querySelector('#splash svg');
+    if (logo) await Promise.race([entranceOf(logo), wait(MAX_ENTRANCE)]);
   }
 
   private async flyToHeader(splash: HTMLElement, logo: SVGElement) {
