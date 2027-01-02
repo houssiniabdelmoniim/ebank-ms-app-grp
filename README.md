@@ -111,7 +111,7 @@ export TELEGRAM_TOKEN=...
 
 | URL | Description |
 |---|---|
-| http://localhost:4200 | Application Angular (`/accounts`, `/ebank-bot`, `/notifications`) |
+| http://localhost:4200 | Application Angular (`/accounts`, `/ebank-bot`, `/credits`, `/credits/nouvelle-demande`, `/notifications`) |
 | http://localhost:8761 | Dashboard Eureka |
 | http://localhost:9999/EBANK-SERVICE/accounts | Comptes via la gateway (token requis) |
 | http://localhost:9999/EBANK-BOT/chat?query=Bonjour | Chat avec l'agent via la gateway (token requis) |
@@ -212,6 +212,21 @@ curl -i -H "Authorization: Bearer $TOKEN" http://localhost:9999/NOTIFICATION-SER
 | Publier deux fois le même événement | Une seule notification |
 | Arrêter `notification-service`, publier une décision avec un nouvel `eventId`, redémarrer | La notification apparaît |
 | Ouvrir `/notifications` dans Angular avec `conseiller1` | Page « accès refusé » |
+
+## 📝 Pages de demande de crédit
+
+Ces deux pages sont réservées au rôle `CLIENT` et appellent `credit-service` via la gateway. Le lien « Crédits » du menu ouvre la liste des demandes.
+
+| Capture | Explication |
+|:--:|---|
+| ![Récapitulatif](docs/screenshots/credit-confirmation.jpg) | **Confirmation** (`/credits/nouvelle-demande`)<br>Le client saisit le montant et la durée, puis vérifie le récapitulatif. Rien n'est envoyé avant le clic sur « Confirmer la demande ». |
+| ![Référence](docs/screenshots/credit-reference.jpg) | **Référence**<br>La demande est enregistrée et sa référence s'affiche. |
+| ![Statut](docs/screenshots/credit-statut.jpg) | **Statut d'une demande** (`/credits`)<br>La page montre le statut de la demande choisie, le motif du conseiller, le montant, la durée, le canal et les dates. |
+| ![Liste](docs/screenshots/credit-liste.jpg) | **Mes demandes**<br>Le client voit toutes ses demandes, du site et de Telegram, et les filtre par statut. |
+
+Le formulaire vérifie les mêmes limites que `credit-service`, qui les contrôle toujours de son côté. Si la réponse du service n'arrive pas, la page conseille de regarder la liste avant de recommencer, pour ne pas déposer la demande deux fois.
+
+Les tests des pages se lancent avec `npm test` dans `angular-front`.
 
 ## 📊 Statistiques de crédit
 
