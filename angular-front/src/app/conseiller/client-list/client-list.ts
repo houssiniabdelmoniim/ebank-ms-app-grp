@@ -13,7 +13,6 @@ const STATUS = { PENDING: 'En attente', ACCEPTED: 'Acceptée', REFUSED: 'Refusé
   selector: 'app-credit-list',
   styleUrl: './client-list.css',
   templateUrl: './client-list.html',
-  standalone: true
 })
 export class CreditList {
   private http = inject(HttpClient);
