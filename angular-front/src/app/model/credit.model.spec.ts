@@ -1,4 +1,4 @@
-import { monthlyPayment } from './credit.model';
+import { AMOUNT_STOPS, CREDIT_LIMITS, MONTH_STOPS, monthlyPayment } from './credit.model';
 
 describe('monthlyPayment', () => {
   it('calcule une mensualité constante avec les intérêts', () => {
@@ -14,5 +14,16 @@ describe('monthlyPayment', () => {
     let remaining = 50000;
     for (let month = 0; month < 24; month++) remaining = remaining * (1 + 0.05 / 12) - payment;
     expect(remaining).toBeCloseTo(0, 4);
+  });
+});
+
+describe('arrêts des curseurs', () => {
+  it.each([
+    [AMOUNT_STOPS, CREDIT_LIMITS.minAmount, CREDIT_LIMITS.maxAmount],
+    [MONTH_STOPS, CREDIT_LIMITS.minMonths, CREDIT_LIMITS.maxMonths],
+  ])('vont de la plus petite à la plus grande valeur autorisée', (stops, min, max) => {
+    expect(stops[0]).toBe(min);
+    expect(stops.at(-1)).toBe(max);
+    expect([...stops].sort((a, b) => a - b)).toEqual(stops);
   });
 });
