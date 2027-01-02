@@ -188,6 +188,10 @@ Le rôle `SERVICE` est réservé aux appels entre microservices : `ebank-service
 - **Accès refusé** : le rôle de l'utilisateur ne permet pas d'ouvrir la page. Pour l'essayer, se connecter avec `conseiller1` et ouvrir `/notifications`.
 - **Page introuvable** : l'adresse n'existe pas. Pour l'essayer, ouvrir `/nimporte-quoi`.
 
+| Accès refusé | Page introuvable |
+|:--:|:--:|
+| ![Accès refusé](docs/screenshots/acces-refuse.jpg) | ![Page introuvable](docs/screenshots/page-introuvable.jpg) |
+
 Dans `app.routes.ts`, la route `**` doit rester la dernière, car elle accepte toutes les adresses.
 
 ## 💳 Demandes de crédit
