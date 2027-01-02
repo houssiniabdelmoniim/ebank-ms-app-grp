@@ -16,6 +16,18 @@ const STATUS = { PENDING: 'En attente', ACCEPTED: 'Acceptée', REFUSED: 'Refusé
   templateUrl: './credit-list.html',
 })
 export class CreditList {
+  private http = inject(HttpClient);
+  private url = `${environment.gatewayUrl}/CREDIT-SERVICE/credits`;
 
+  protected readonly status = STATUS;
+  protected readonly formatAmount = formatAmount;
+
+  protected credits = httpResource<CreditRequest[]>(() => this.url);
+  protected all = computed(() => (this.credits.hasValue() ? this.credits.value() : []));
+  protected selectedReference = signal('');
+  protected selected = computed(() => this.all().find((c) => c.reference === this.selectedReference()));
+  protected reason = signal('');
+  protected sending = signal(false);
+  protected error = signal('');
 
 }
