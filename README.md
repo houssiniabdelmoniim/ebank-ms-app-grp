@@ -343,7 +343,7 @@ Le job Spring Batch `relevesJob` lit les comptes et leurs opérations dans `eban
 - Il part seul le 1er de chaque mois à 2 h, pour le mois précédent. Un conseiller peut aussi le lancer à la main.
 - Une contrainte unique sur le compte et le mois empêche les doublons : relancer un mois met à jour ses relevés.
 - Si `ebank-service` ne répond pas, le job échoue au lieu d'enregistrer des relevés faux.
-- Keycloak identifie un client par son `sub`, et les comptes par un `customerId`. La correspondance de démo est dans `config-repo/releves-service.properties`.
+- Keycloak identifie un client par son `sub`, et les comptes par un `customerId`. La correspondance de démo est dans `config-repo/application.properties`.
 
 Obtenir un token pour `conseiller1` et un pour `client1` (voir la section Notifications), puis :
 
@@ -361,6 +361,8 @@ curl -H "Authorization: Bearer $TOKEN_CLIENT" http://localhost:9999/RELEVES-SERV
 | Lire un relevé de `client1` avec `client2` | 404 |
 | Demander le mois en cours | 400 |
 | Ouvrir `/releves` dans Angular avec `client1` | Liste de ses relevés, avec le détail des opérations |
+
+![Mes relevés](docs/screenshots/releves.jpg)
 
 ## 🔗 Liaison Telegram
 
