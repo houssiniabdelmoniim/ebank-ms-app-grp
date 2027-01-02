@@ -52,4 +52,9 @@ export class MyCredits {
   protected select(reference: string) {
     this.selectedReference.set(reference);
   }
+
+  protected move(step: number) {
+    const shown = this.shown();
+    this.select(shown[(this.activeRow() + step + shown.length) % shown.length].reference);
+  }
 }

@@ -26,12 +26,22 @@
       }
     </div>
     @if (selected(); as credit) {
-      <app-credit-card
-        [name]="credit.reference"
-        [amount]="credit.amount"
-        [months]="credit.durationMonths"
-        [status]="credit.status"
-      />
+      <div>
+        <app-credit-card
+          [name]="credit.reference"
+          [amount]="credit.amount"
+          [months]="credit.durationMonths"
+          [status]="credit.status"
+        />
+        <div class="eb-steps">
+          <button (click)="move(-1)" class="eb-step" type="button" aria-label="Demande précédente">
+            <i class="bi bi-chevron-left"></i>
+          </button>
+          <button (click)="move(1)" class="eb-step" type="button" aria-label="Demande suivante">
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
+      </div>
     }
   </section>
 
