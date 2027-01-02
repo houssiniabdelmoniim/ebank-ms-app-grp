@@ -41,7 +41,7 @@
           <app-credit-field
             [(value)]="amount"
             [error]="checked() ? amountError() : ''"
-            [help]="'De ' + (limits.minAmount | number) + ' à ' + (limits.maxAmount | number)"
+            [help]="'De ' + limits.minAmount.toLocaleString('fr-FR') + ' à ' + limits.maxAmount.toLocaleString('fr-FR')"
             [stops]="amountStops"
             label="Montant"
             name="amount"

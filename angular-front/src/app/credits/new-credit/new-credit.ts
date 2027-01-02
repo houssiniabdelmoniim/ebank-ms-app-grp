@@ -1,5 +1,4 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -33,7 +32,6 @@ const START = { amount: 50000, months: 24 };
     CreditField,
     CreditProgress,
     CreditSchedule,
-    DecimalPipe,
     FormsModule,
     RollingAmount,
     RouterLink,
