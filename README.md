@@ -516,3 +516,5 @@ Au démarrage, `customer-service` crée 3 clients (Ahmed, Ali, Mohammed) et `eba
 **Abdelmoniim Houssini** — [@houssiniabdelmoniim](https://github.com/houssiniabdelmoniim)
 
 **Oussama Ougui** — [@oussamaougui-OG](https://github.com/oussamaougui-OG)
+
+**Adam Sahmi** — [@adamsahmi1](https://github.com/adamsahmi1)
