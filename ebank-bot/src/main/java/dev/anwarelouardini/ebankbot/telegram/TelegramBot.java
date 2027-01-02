@@ -4,6 +4,8 @@ import dev.anwarelouardini.ebankbot.agents.BankUser;
 import dev.anwarelouardini.ebankbot.agents.EbankAIAgent;
 import dev.anwarelouardini.ebankbot.credit.CreditConversation;
 import jakarta.annotation.PostConstruct;
+import net.dv8tion.jda.api.utils.SplitUtil;
+import net.dv8tion.jda.api.utils.SplitUtil.Strategy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.messages.UserMessage;
@@ -33,6 +35,7 @@ import java.util.Optional;
 @Component
 public class TelegramBot extends TelegramLongPollingBot {
     private static final Logger log = LoggerFactory.getLogger(TelegramBot.class);
+    private static final int MAX_LENGTH = 4096;
     @Value("${telegram.token}")
     private String telegramBotToken;
     private EbankAIAgent aiAgent;
@@ -128,8 +131,10 @@ public class TelegramBot extends TelegramLongPollingBot {
     }
 
     private void sendTextMessage(long chatId, String text) throws TelegramApiException {
-        SendMessage sendMessage = new SendMessage(String.valueOf(chatId), text);
-        execute(sendMessage);
+        // Telegram refuse un message trop long : on l'envoie en plusieurs parties
+        for (String part : SplitUtil.split(text, MAX_LENGTH, Strategy.NEWLINE, Strategy.WHITESPACE, Strategy.ANYWHERE)) {
+            execute(new SendMessage(String.valueOf(chatId), part));
+        }
     }
     private void sendTypingQuestion(long chatId) throws TelegramApiException {
         SendChatAction sendChatAction = new SendChatAction();

@@ -50,6 +50,15 @@ class TelegramBotTests {
         assertThat(sent).singleElement().asString().contains("indisponible").doesNotContain("panne");
     }
 
+    @Test
+    void coupeUneReponseTropLongue() {
+        when(agent.chat(any(), any())).thenReturn("mot ".repeat(1500));
+
+        bot.onUpdateReceived(message(42, "Bonjour"));
+
+        assertThat(sent).hasSize(2).allMatch(part -> part.length() <= 4096);
+    }
+
     private Update message(long chatId, String text) {
         Message message = new Message();
         message.setChat(new Chat(chatId, "private"));
