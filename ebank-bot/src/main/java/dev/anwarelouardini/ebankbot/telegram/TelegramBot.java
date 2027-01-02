@@ -4,6 +4,10 @@ import dev.anwarelouardini.ebankbot.agents.BankUser;
 import dev.anwarelouardini.ebankbot.agents.EbankAIAgent;
 import dev.anwarelouardini.ebankbot.credit.CreditConversation;
 import jakarta.annotation.PostConstruct;
+import net.dv8tion.jda.api.utils.SplitUtil;
+import net.dv8tion.jda.api.utils.SplitUtil.Strategy;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.content.Media;
@@ -30,6 +34,8 @@ import java.util.Optional;
 
 @Component
 public class TelegramBot extends TelegramLongPollingBot {
+    private static final Logger log = LoggerFactory.getLogger(TelegramBot.class);
+    private static final int MAX_LENGTH = 4096;
     @Value("${telegram.token}")
     private String telegramBotToken;
     private EbankAIAgent aiAgent;
@@ -87,6 +93,11 @@ public class TelegramBot extends TelegramLongPollingBot {
                 }
             }
             String query = messageText!=null?messageText:caption;
+            if (query == null) {
+                // Autocollant, message vocal, fichier... Dans un groupe, le bot les ignore
+                if (chatId > 0) sendTextMessage(chatId, "Je lis seulement le texte et les photos.");
+                return;
+            }
             UserMessage userMessage = UserMessage.builder()
                     .text(query)
                     .media(mediaList)
@@ -95,7 +106,17 @@ public class TelegramBot extends TelegramLongPollingBot {
             String answer = aiAgent.chat(new Prompt(userMessage), BankUser.unknown("telegram:" + chatId));
             sendTextMessage(chatId, answer);
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            // Seulement le type : le texte d'une erreur peut contenir l'adresse d'une photo, donc le token du bot
+            log.error("Message Telegram non traité : {}", e.getClass().getName());
+            apologize(telegraRequest.getMessage().getChatId());
+        }
+    }
+
+    private void apologize(long chatId) {
+        try {
+            sendTextMessage(chatId, "Le service est indisponible pour le moment. Réessayez dans un instant.");
+        } catch (TelegramApiException e) {
+            log.error("Telegram est injoignable : {}", e.getClass().getName());
         }
     }
 
@@ -110,8 +131,10 @@ public class TelegramBot extends TelegramLongPollingBot {
     }
 
     private void sendTextMessage(long chatId, String text) throws TelegramApiException {
-        SendMessage sendMessage = new SendMessage(String.valueOf(chatId), text);
-        execute(sendMessage);
+        // Telegram refuse un message trop long : on l'envoie en plusieurs parties
+        for (String part : SplitUtil.split(text, MAX_LENGTH, Strategy.NEWLINE, Strategy.WHITESPACE, Strategy.ANYWHERE)) {
+            execute(new SendMessage(String.valueOf(chatId), part));
+        }
     }
     private void sendTypingQuestion(long chatId) throws TelegramApiException {
         SendChatAction sendChatAction = new SendChatAction();

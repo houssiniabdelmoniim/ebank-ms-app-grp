@@ -17,8 +17,8 @@ class CreditStateTest {
 
     @Test
     void replayedDecisionChangesNothing() {
-        CreditState once = CreditState.empty().apply(event("ACCEPTEE", ANSWERED));
-        CreditState twice = once.apply(event("ACCEPTEE", ANSWERED));
+        CreditState once = CreditState.empty().apply(event("ACCEPTED", ANSWERED));
+        CreditState twice = once.apply(event("ACCEPTED", ANSWERED));
 
         assertThat(twice).isEqualTo(once);
     }
@@ -26,16 +26,16 @@ class CreditStateTest {
     @Test
     void lateRequestDoesNotUndoDecision() {
         CreditState state = CreditState.empty()
-                .apply(event("ACCEPTEE", ANSWERED))
-                .apply(event("EN_ATTENTE", ASKED));
+                .apply(event("ACCEPTED", ANSWERED))
+                .apply(event("PENDING", ASKED));
 
-        assertThat(state.status()).isEqualTo("ACCEPTEE");
+        assertThat(state.status()).isEqualTo("ACCEPTED");
         assertThat(state.decidedAt()).isEqualTo(ANSWERED);
     }
 
     @Test
     void requestAloneIsPending() {
-        CreditState state = CreditState.empty().apply(event("EN_ATTENTE", ASKED));
+        CreditState state = CreditState.empty().apply(event("PENDING", ASKED));
 
         assertThat(state.decided()).isFalse();
     }

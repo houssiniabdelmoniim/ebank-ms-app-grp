@@ -13,7 +13,7 @@
           <button
             (click)="select(credit.reference)"
             [attr.aria-pressed]="credit.reference === selectedReference()"
-            class="row"
+            class="request"
             type="button"
           >
             <span>{{ credit.reference }}<br /><small>{{ credit.requestedAt | date: 'dd/MM/yyyy HH:mm' }}</small></span>

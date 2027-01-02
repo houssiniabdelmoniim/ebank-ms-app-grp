@@ -7,6 +7,7 @@ import io.modelcontextprotocol.spec.McpSchema.TextContent;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.security.oauth2.client.OAuth2AuthorizeRequest;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager;
@@ -16,6 +17,7 @@ import org.springframework.web.client.RestClient;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -36,7 +38,11 @@ public class McpCreditClient implements CreditClient {
         this.mcpClients = mcpClients;
         this.tokens = tokens;
         this.jsonMapper = jsonMapper;
-        this.restClient = RestClient.create(creditServiceUrl);
+        // Sans limite, un credit-service bloqué arrêterait le bot pour tout le monde
+        SimpleClientHttpRequestFactory requests = new SimpleClientHttpRequestFactory();
+        requests.setConnectTimeout(Duration.ofSeconds(2));
+        requests.setReadTimeout(Duration.ofSeconds(5));
+        this.restClient = RestClient.builder().baseUrl(creditServiceUrl).requestFactory(requests).build();
     }
 
     @Override

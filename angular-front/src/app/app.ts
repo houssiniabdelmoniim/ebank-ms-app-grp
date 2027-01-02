@@ -18,6 +18,8 @@ const LINKS: NavLink[] = [
   { path: '/notifications', label: 'Notifications', role: 'CLIENT' },
   { path: '/releves', label: 'Relevés', role: 'CLIENT' },
   { path: '/lier-telegram', label: 'Telegram', role: 'CLIENT' },
+  { path: '/conseiller/demandes', label: 'Demandes', role: 'CONSEILLER' },
+  { path: '/conseiller/tableau-de-bord', label: 'Tableau de bord', role: 'CONSEILLER' },
 ];
 
 @Component({

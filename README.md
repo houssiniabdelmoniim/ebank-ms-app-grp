@@ -63,7 +63,7 @@ docker run -d --name ebank-keycloak -p 8180:8080 \
   -v "$PWD/keycloak/themes:/opt/keycloak/themes:ro" \
   quay.io/keycloak/keycloak:26.8.4 start-dev --import-realm
 
-docker run -d --name ebank-kafka -p 9092:9092 apache/kafka:4.2.2
+docker run -d --name ebank-kafka -p 127.0.0.1:9092:9092 apache/kafka:4.2.2
 ```
 
 Lancer ensuite les services dans cet ordre (chacun dans son terminal). `config-service` doit être prêt avant les autres, car ils lui demandent leur configuration au démarrage :
@@ -119,7 +119,7 @@ export TELEGRAM_TOKEN=...
 
 | URL | Description |
 |---|---|
-| http://localhost:4200 | Application Angular (`/accounts`, `/ebank-bot`, `/credits`, `/credits/nouvelle-demande`, `/notifications`, `/releves`, `/lier-telegram`) |
+| http://localhost:4200 | Application Angular (`/accounts`, `/ebank-bot`, `/credits`, `/credits/nouvelle-demande`, `/notifications`, `/releves`, `/lier-telegram`, `/conseiller/demandes`, `/conseiller/tableau-de-bord`) |
 | http://localhost:8761 | Dashboard Eureka |
 | http://localhost:9999/EBANK-SERVICE/accounts | Comptes via la gateway (token requis) |
 | http://localhost:9999/EBANK-BOT/chat?query=Bonjour | Chat avec l'agent via la gateway (token requis) |
@@ -132,7 +132,7 @@ export TELEGRAM_TOKEN=...
 | http://localhost:9001/accounts | API comptes (token requis) |
 | http://localhost:9000/h2-console · http://localhost:9001/h2-console | Consoles H2, seulement avec `H2_CONSOLE_ENABLED=true` |
 | http://localhost:9000/swagger-ui.html · http://localhost:9001/swagger-ui.html · http://localhost:9003/swagger-ui.html | Swagger UI |
-| http://localhost:9999/DATA-ANALYTICS-SERVICE/analytics/credits | Statistiques de crédit via la gateway (token requis) |
+| http://localhost:9999/DATA-ANALYTICS-SERVICE/analytics/credits | Statistiques de crédit via la gateway (token de `conseiller1` requis) |
 
 ## 🔐 Connexion et rôles
 
@@ -176,6 +176,7 @@ Ces comptes sont fictifs et réservés à la démonstration locale.
 | GET `/notifications/me` | oui | non | non |
 | GET `/releves/me` et `/releves/me/{id}` | oui | non | non |
 | POST `/releves/jobs` | non | oui | non |
+| GET `/analytics/credits` | non | oui | non |
 | GET `/chat` et `/chatStream` | oui | oui | non |
 | `/mcp` | non | non | oui |
 
@@ -420,9 +421,18 @@ La mensualité, le reste à rembourser et les intérêts sont des estimations, c
 
 Les tests des pages se lancent avec `npm test` dans `angular-front`.
 
+## 🧑‍💼 Pages du conseiller
+
+Ces deux pages sont réservées au rôle `CONSEILLER`. Un client qui les ouvre voit la page « accès refusé ».
+
+| Capture | Explication |
+|:--:|---|
+| ![Demandes](docs/screenshots/conseiller-demandes.jpg) | **Demandes de crédit** (`/conseiller/demandes`)<br>Le conseiller choisit une demande, écrit un motif, puis l'accepte ou la refuse. Sans motif, les boutons restent bloqués. Si un autre conseiller a déjà décidé, un message le dit et la liste se recharge. |
+| ![Tableau de bord](docs/screenshots/conseiller-tableau-de-bord.jpg) | **Tableau de bord** (`/conseiller/tableau-de-bord`)<br>Nombre de demandes par statut et délai moyen de décision, sur une période facultative. |
+
 ## 📊 Statistiques de crédit
 
-`data-analytics-service` consomme les topics `credit-requested` et `credit-decided`, avec la référence de la demande comme clé. Il conserve un état par référence : un événement reçu plusieurs fois n'est compté qu'une fois.
+`data-analytics-service` consomme les topics `credit-requested` et `credit-decided`, avec la référence de la demande comme clé. Il conserve un état par référence : un événement reçu plusieurs fois n'est compté qu'une fois. Au démarrage, il crée les deux topics s'ils n'existent pas encore.
 
 `GET /analytics/credits?from=2027-01-01&to=2027-01-31` (les deux dates sont facultatives et portent sur la date de la demande)
 
@@ -475,6 +485,12 @@ Les tests des pages se lancent avec `npm test` dans `angular-front`.
 | GET | `/releves/me` | `CLIENT` | Relevés du client connecté |
 | GET | `/releves/me/{id}` | `CLIENT` | Un relevé avec ses opérations |
 | POST | `/releves/jobs?month=` | `CONSEILLER` | Lancer le calcul d'un mois |
+
+**data-analytics-service**
+
+| Méthode | Route | Rôle | Description |
+|---|---|---|---|
+| GET | `/analytics/credits?from=&to=` | `CONSEILLER` | Nombre de demandes par statut et délai moyen |
 
 **ebank-bot**
 
