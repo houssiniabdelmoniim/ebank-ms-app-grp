@@ -48,5 +48,15 @@ interface CreditStats {
   `,
 })
 export class Dashboard {
+  protected from = signal('');
+  protected to = signal('');
+
+  // La requête repart toute seule quand une date change
+  protected stats = httpResource<CreditStats>(() => {
+    const params: Record<string, string> = {};
+    if (this.from()) params['from'] = this.from();
+    if (this.to()) params['to'] = this.to();
+    return { url: `${environment.gatewayUrl}/DATA-ANALYTICS-SERVICE/analytics/credits`, params };
+  });
 
 }
