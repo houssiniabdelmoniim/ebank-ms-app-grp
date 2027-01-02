@@ -1,4 +1,4 @@
-<div class="card-body" [class.refused]="status() === 'REFUSED'">
+<div class="card-body" [appTilt]="restAngles" [class.refused]="status() === 'REFUSED'">
   <app-silk
     [palette]="look[status()].palette"
     [ground]="status() === 'REFUSED' ? '#EEF0FA' : '#1420D8'"
