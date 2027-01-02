@@ -362,6 +362,8 @@ curl -H "Authorization: Bearer $TOKEN_CLIENT" http://localhost:9999/RELEVES-SERV
 | Demander le mois en cours | 400 |
 | Ouvrir `/releves` dans Angular avec `client1` | Liste de ses relevés, avec le détail des opérations |
 
+![Mes relevés](docs/screenshots/releves.jpg)
+
 ## 🔗 Liaison Telegram
 
 Dans Angular, la page `/lier-telegram` demande un code à `credit-service` et affiche la commande à envoyer au bot : `/lier <code>`. Le code sert une seule fois et expire après 5 minutes.
