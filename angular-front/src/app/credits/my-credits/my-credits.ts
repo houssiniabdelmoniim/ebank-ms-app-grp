@@ -6,6 +6,7 @@ import { environment } from '../../../environments/environment';
 import { formatAmount } from '../../model/account.model';
 import { CreditRequest, CreditStatus } from '../../model/credit.model';
 import { RibbonScene } from '../../services/ribbon-scene';
+import { CreditCard } from '../credit-card/credit-card';
 import { CreditProgress } from '../credit-progress/credit-progress';
 import { CREDIT_STATUS } from '../credit-status';
 
@@ -17,7 +18,7 @@ const FILTERS: { label: string; status?: CreditStatus }[] = [
 ];
 
 @Component({
-  imports: [CreditProgress, DatePipe, RouterLink],
+  imports: [CreditCard, CreditProgress, DatePipe, RouterLink],
   selector: 'app-my-credits',
   styleUrl: './my-credits.css',
   templateUrl: './my-credits.html',
