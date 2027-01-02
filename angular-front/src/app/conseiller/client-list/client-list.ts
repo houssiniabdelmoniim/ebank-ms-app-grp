@@ -8,7 +8,6 @@ import { CreditRequest } from '../../model/credit.model';
 import { RibbonScene } from '../../services/ribbon-scene';
 
 const STATUS = { PENDING: 'En attente', ACCEPTED: 'Acceptée', REFUSED: 'Refusée' };
-// @ts-ignore
 @Component({
   imports: [DatePipe, FormsModule],
   selector: 'app-credit-list',
