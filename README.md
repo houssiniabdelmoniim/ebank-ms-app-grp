@@ -306,6 +306,7 @@ Les tests se lancent avec `./mvnw test` dans `credit-service` : Kafka y est simu
 
 - `customerId` est le `sub` Keycloak du client, `status` vaut `ACCEPTED` ou `REFUSED`.
 - Chaque `eventId` traité est enregistré avec une contrainte unique, dans la même transaction que la notification. Un événement reçu plusieurs fois ne crée donc qu'une notification.
+- Un message illisible, incomplet ou toujours en échec après 30 essais est copié dans le topic `credit-decided-dlt` : il n'est pas perdu et ne bloque pas les suivants.
 - La base H2 est sur disque (dossier `data/`) : les notifications restent après un redémarrage.
 
 ### Scénarios à tester
