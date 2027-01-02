@@ -488,6 +488,12 @@ Ces deux pages sont réservées au rôle `CONSEILLER`. Un client qui les ouvre v
 | GET | `/releves/me/{id}` | `CLIENT` | Un relevé avec ses opérations |
 | POST | `/releves/jobs?month=` | `CONSEILLER` | Lancer le calcul d'un mois |
 
+**data-analytics-service**
+
+| Méthode | Route | Rôle | Description |
+|---|---|---|---|
+| GET | `/analytics/credits?from=&to=` | `CONSEILLER` | Nombre de demandes par statut et délai moyen |
+
 **ebank-bot**
 
 | Méthode | Route | Description |
