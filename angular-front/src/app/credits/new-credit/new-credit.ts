@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { formatAmount } from '../../model/account.model';
-import { CREDIT_LIMITS, CreditRequest } from '../../model/credit.model';
+import { CREDIT_LIMITS, CreditRequest, EXAMPLE_YEARLY_RATE, monthlyPayment } from '../../model/credit.model';
 import { RibbonScene } from '../../services/ribbon-scene';
 
 const { minAmount, maxAmount, minMonths, maxMonths } = CREDIT_LIMITS;
@@ -20,6 +20,7 @@ export class NewCredit {
 
   protected readonly limits = CREDIT_LIMITS;
   protected readonly formatAmount = formatAmount;
+  protected readonly ratePercent = EXAMPLE_YEARLY_RATE * 100;
 
   protected step = signal<'form' | 'review' | 'done'>('form');
   protected amount = signal<number | null>(null);
@@ -42,6 +43,11 @@ export class NewCredit {
     const valid = months !== null && Number.isInteger(months) && months >= minMonths && months <= maxMonths;
     return valid ? '' : `Entrez une durée entre ${minMonths} et ${maxMonths} mois.`;
   });
+
+  // Vide tant que le montant et la durée ne sont pas valides
+  protected payment = computed(() =>
+    this.amountError() || this.monthsError() ? null : monthlyPayment(this.amount()!, this.months()!),
+  );
 
   constructor() {
     inject(RibbonScene).use(() => ({
