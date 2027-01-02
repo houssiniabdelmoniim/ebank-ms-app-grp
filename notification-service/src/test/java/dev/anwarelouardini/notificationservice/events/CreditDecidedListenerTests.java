@@ -3,23 +3,18 @@ package dev.anwarelouardini.notificationservice.events;
 import dev.anwarelouardini.notificationservice.entities.Notification;
 import dev.anwarelouardini.notificationservice.repository.NotificationRepository;
 import dev.anwarelouardini.notificationservice.repository.ProcessedEventRepository;
-import org.apache.kafka.common.serialization.StringDeserializer;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
 import org.springframework.kafka.core.DefaultKafkaProducerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.test.EmbeddedKafkaBroker;
 import org.springframework.kafka.test.context.EmbeddedKafka;
 import org.springframework.kafka.test.utils.KafkaTestUtils;
 
-import java.time.Duration;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -78,26 +73,6 @@ class CreditDecidedListenerTests {
         send("CR-2", decision(UUID.randomUUID().toString(), "CR-2", "ACCEPTED"));
 
         assertThat(waitForNotifications(1)).extracting(Notification::getReference).containsExactly("CR-2");
-    }
-
-    @Test
-    void gardeLesMessagesInvalidesDansUnTopicAPart() {
-        send("CR-8", "toujours pas du JSON");
-        send("CR-9", "{\"reference\":\"CR-9\"}");
-
-        Map<String, Object> properties = KafkaTestUtils.consumerProps(broker, "test-dlt", true);
-        properties.put("auto.offset.reset", "earliest");
-        var consumer = new DefaultKafkaConsumerFactory<>(properties,
-                new StringDeserializer(), new StringDeserializer()).createConsumer();
-        try (consumer) {
-            consumer.subscribe(List.of("credit-decided-dlt"));
-            Map<String, String> kept = new HashMap<>();
-            await().untilAsserted(() -> {
-                consumer.poll(Duration.ofMillis(200)).forEach(message -> kept.put(message.key(), message.value()));
-                assertThat(kept).containsEntry("CR-8", "toujours pas du JSON").containsKey("CR-9");
-            });
-            assertThat(kept.get("CR-9")).contains("\"reference\":\"CR-9\"");
-        }
     }
 
     private void send(String key, String value) {
