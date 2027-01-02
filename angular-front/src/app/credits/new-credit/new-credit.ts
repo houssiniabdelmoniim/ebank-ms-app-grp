@@ -1,0 +1,92 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { environment } from '../../../environments/environment';
+import { formatAmount } from '../../model/account.model';
+import { CREDIT_LIMITS, CreditRequest } from '../../model/credit.model';
+import { RibbonScene } from '../../services/ribbon-scene';
+
+const { minAmount, maxAmount, minMonths, maxMonths } = CREDIT_LIMITS;
+
+@Component({
+  imports: [FormsModule, RouterLink],
+  selector: 'app-new-credit',
+  styleUrl: './new-credit.css',
+  templateUrl: './new-credit.html',
+})
+export class NewCredit {
+  private http = inject(HttpClient);
+
+  protected readonly limits = CREDIT_LIMITS;
+  protected readonly formatAmount = formatAmount;
+
+  protected step = signal<'form' | 'review' | 'done'>('form');
+  protected amount = signal<number | null>(null);
+  protected months = signal<number | null>(null);
+  // Les erreurs s'affichent seulement après un premier essai
+  protected checked = signal(false);
+  protected sending = signal(false);
+  protected error = signal('');
+  protected reference = signal('');
+
+  protected amountError = computed(() => {
+    const amount = this.amount();
+    if (amount === null || amount < minAmount || amount > maxAmount) {
+      return `Entrez un montant entre ${minAmount} et ${maxAmount}.`;
+    }
+    return Number(amount.toFixed(2)) === amount ? '' : 'Entrez deux décimales au maximum.';
+  });
+  protected monthsError = computed(() => {
+    const months = this.months();
+    const valid = months !== null && Number.isInteger(months) && months >= minMonths && months <= maxMonths;
+    return valid ? '' : `Entrez une durée entre ${minMonths} et ${maxMonths} mois.`;
+  });
+
+  constructor() {
+    inject(RibbonScene).use(() => ({
+      page: 'accounts',
+      palette: this.step() === 'done' ? 'accepted' : 'current',
+    }));
+  }
+
+  protected review() {
+    this.checked.set(true);
+    if (this.amountError() || this.monthsError()) return;
+    this.error.set('');
+    this.step.set('review');
+  }
+
+  protected send() {
+    if (this.sending()) return;
+    this.sending.set(true);
+    this.error.set('');
+    this.http
+      .post<CreditRequest>(`${environment.gatewayUrl}/CREDIT-SERVICE/credits`, {
+        amount: this.amount(),
+        durationMonths: this.months(),
+      })
+      .subscribe({
+        next: (credit) => {
+          this.reference.set(credit.reference);
+          this.sending.set(false);
+          this.step.set('done');
+        },
+        error: (response: HttpErrorResponse) => {
+          // Sans réponse claire du service, la demande a pu être enregistrée quand même
+          this.error.set(
+            (response.status === 400 && response.error?.detail) ||
+              'Nous ne savons pas si votre demande est bien partie. Vérifiez dans « Mes demandes » avant de recommencer.',
+          );
+          this.sending.set(false);
+        },
+      });
+  }
+
+  protected restart() {
+    this.amount.set(null);
+    this.months.set(null);
+    this.checked.set(false);
+    this.step.set('form');
+  }
+}
