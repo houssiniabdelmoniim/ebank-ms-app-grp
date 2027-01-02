@@ -1,0 +1,14 @@
+<div class="line">
+  <label [for]="name()">{{ label() }}</label>
+  <input
+    [(ngModel)]="value"
+    [ngModelOptions]="{ standalone: true }"
+    [attr.aria-invalid]="!!error()"
+    [attr.aria-describedby]="name() + '-help'"
+    [id]="name()"
+    type="number"
+    step="any"
+    inputmode="decimal"
+  />
+</div>
+<p [class.invalid]="error()" [id]="name() + '-help'" class="help">{{ error() || help() }}</p>
