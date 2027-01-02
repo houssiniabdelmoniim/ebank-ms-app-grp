@@ -8,6 +8,7 @@
   <div class="text">
     <div class="line">
       <span>{{ name() }}</span>
+      <i class="seal bi" [class]="look[status()].icon" aria-hidden="true"></i>
     </div>
     <div>
       <app-rolling-amount class="amount" [amount]="amount()" />

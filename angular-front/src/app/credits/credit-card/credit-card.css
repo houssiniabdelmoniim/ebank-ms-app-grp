@@ -45,6 +45,19 @@
   font-weight: 500;
 }
 
+.seal {
+  font-size: 34px;
+  line-height: 1;
+  animation: seal 0.7s var(--eb-spring) backwards;
+}
+
+@keyframes seal {
+  from {
+    transform: scale(0.3) rotate(-40deg);
+    opacity: 0;
+  }
+}
+
 .amount {
   font-size: 46px;
   font-weight: 400;
