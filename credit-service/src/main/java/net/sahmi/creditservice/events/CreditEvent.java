@@ -3,6 +3,7 @@ package net.sahmi.creditservice.events;
 import net.sahmi.creditservice.entities.Channel;
 import net.sahmi.creditservice.entities.CreditRequest;
 import net.sahmi.creditservice.entities.CreditStatus;
+import net.sahmi.creditservice.entities.PendingEvent;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -21,5 +22,30 @@ public record CreditEvent(String eventId, String reference, String customerId, C
                 creditRequest.getReason(),
                 creditRequest.getRequestedAt(),
                 pending ? creditRequest.getRequestedAt() : creditRequest.getDecidedAt());
+    }
+
+    public static CreditEvent from(PendingEvent pendingEvent) {
+        return new CreditEvent(
+                pendingEvent.getEventId(),
+                pendingEvent.getReference(),
+                pendingEvent.getCustomerId(),
+                pendingEvent.getChannel(),
+                pendingEvent.getStatus(),
+                pendingEvent.getReason(),
+                pendingEvent.getRequestedAt(),
+                pendingEvent.getOccurredAt());
+    }
+
+    public PendingEvent toPendingEvent() {
+        return PendingEvent.builder()
+                .eventId(eventId)
+                .reference(reference)
+                .customerId(customerId)
+                .channel(channel)
+                .status(status)
+                .reason(reason)
+                .requestedAt(requestedAt)
+                .occurredAt(occurredAt)
+                .build();
     }
 }
