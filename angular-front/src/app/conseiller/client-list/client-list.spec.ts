@@ -34,12 +34,12 @@ describe('CreditList', () => {
   it('affiche les demandes des clients', async () => {
     await answer([pending]);
 
-    expect(page.querySelector('.row')?.textContent).toContain('CR-1');
-    expect(page.querySelector('.row')?.textContent).toContain('En attente');
+    expect(page.querySelector('.request')?.textContent).toContain('CR-1');
+    expect(page.querySelector('.request')?.textContent).toContain('En attente');
   });
 
   async function choose(reason: string) {
-    page.querySelector<HTMLButtonElement>('.row')!.click();
+    page.querySelector<HTMLButtonElement>('.request')!.click();
     await fixture.whenStable();
     const field = page.querySelector<HTMLTextAreaElement>('#reason')!;
     field.value = reason;
