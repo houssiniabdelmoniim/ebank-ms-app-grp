@@ -13,7 +13,7 @@ const STATUS = { PENDING: 'En attente', ACCEPTED: 'Acceptée', REFUSED: 'Refusé
   imports: [DatePipe, FormsModule],
   selector: 'app-credit-list',
   styleUrl: './credit-list.css',
-  templateUrl: './credit-list.html',
+  templateUrl: './client-list.html',
   standalone: true
 })
 export class CreditList {
