@@ -433,7 +433,7 @@ Ces deux pages sont réservées au rôle `CONSEILLER`. Un client qui les ouvre v
 
 ## 📊 Statistiques de crédit
 
-`data-analytics-service` consomme les topics `credit-requested` et `credit-decided`, avec la référence de la demande comme clé. Il conserve un état par référence : un événement reçu plusieurs fois n'est compté qu'une fois.
+`data-analytics-service` consomme les topics `credit-requested` et `credit-decided`, avec la référence de la demande comme clé. Il conserve un état par référence : un événement reçu plusieurs fois n'est compté qu'une fois. Au démarrage, il crée les deux topics s'ils n'existent pas encore.
 
 `GET /analytics/credits?from=2027-01-01&to=2027-01-31` (les deux dates sont facultatives et portent sur la date de la demande)
 
