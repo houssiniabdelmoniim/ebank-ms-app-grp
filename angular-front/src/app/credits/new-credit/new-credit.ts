@@ -17,6 +17,9 @@ import { CreditField } from '../credit-field/credit-field';
 
 const { minAmount, maxAmount, minMonths, maxMonths } = CREDIT_LIMITS;
 
+// Proposition de départ, que le client change librement
+const START = { amount: 50000, months: 24 };
+
 @Component({
   imports: [CreditField, FormsModule, RouterLink],
   selector: 'app-new-credit',
@@ -33,8 +36,8 @@ export class NewCredit {
   protected readonly ratePercent = EXAMPLE_YEARLY_RATE * 100;
 
   protected step = signal<'form' | 'review' | 'done'>('form');
-  protected amount = signal<number | null>(null);
-  protected months = signal<number | null>(null);
+  protected amount = signal<number | null>(START.amount);
+  protected months = signal<number | null>(START.months);
   // Les erreurs s'affichent seulement après un premier essai
   protected checked = signal(false);
   protected sending = signal(false);
@@ -100,8 +103,8 @@ export class NewCredit {
   }
 
   protected restart() {
-    this.amount.set(null);
-    this.months.set(null);
+    this.amount.set(START.amount);
+    this.months.set(START.months);
     this.checked.set(false);
     this.step.set('form');
   }

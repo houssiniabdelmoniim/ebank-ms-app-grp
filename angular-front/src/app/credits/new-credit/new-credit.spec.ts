@@ -68,16 +68,14 @@ describe('NewCredit', () => {
   });
 
   it('estime la mensualité pendant la saisie', async () => {
-    expect(page.textContent).toContain("s'affichera ici");
+    expect(page.textContent?.replace(/\s/g, ' ')).toContain('2 193,57');
 
-    for (const [id, value] of [['amount', '50000'], ['months', '24']]) {
-      const input = page.querySelector<HTMLInputElement>(`#${id}`)!;
-      input.value = value;
-      input.dispatchEvent(new Event('input'));
-    }
+    const amount = page.querySelector<HTMLInputElement>('#amount')!;
+    amount.value = '';
+    amount.dispatchEvent(new Event('input'));
     await fixture.whenStable();
 
-    expect(page.textContent?.replace(/\s/g, ' ')).toContain('2 193,57');
+    expect(page.textContent).toContain("s'affichera ici");
   });
 
   it('garde les valeurs quand le client veut modifier', async () => {
