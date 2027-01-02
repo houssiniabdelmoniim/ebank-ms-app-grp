@@ -15,3 +15,7 @@ const STATUS = { PENDING: 'En attente', ACCEPTED: 'Acceptée', REFUSED: 'Refusé
   styleUrl: './credit-list.css',
   templateUrl: './credit-list.html',
 })
+export class CreditList {
+
+
+}
