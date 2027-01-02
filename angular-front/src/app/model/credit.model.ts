@@ -31,3 +31,15 @@ export function monthlyPayment(amount: number, months: number, yearlyRate = EXAM
   if (rate === 0) return amount / months;
   return (amount * rate) / (1 - (1 + rate) ** -months);
 }
+
+// Ce qu'il reste à rembourser, sans les intérêts, au début de chaque année
+export function remainingByYear(amount: number, months: number, yearlyRate = EXAMPLE_YEARLY_RATE) {
+  const rate = yearlyRate / 12;
+  const payment = monthlyPayment(amount, months, yearlyRate);
+  return Array.from({ length: Math.ceil(months / 12) }, (_, year) => {
+    const paid = year * 12;
+    if (rate === 0) return amount - payment * paid;
+    const growth = (1 + rate) ** paid;
+    return amount * growth - (payment * (growth - 1)) / rate;
+  });
+}
