@@ -87,6 +87,11 @@ public class TelegramBot extends TelegramLongPollingBot {
                 }
             }
             String query = messageText!=null?messageText:caption;
+            if (query == null) {
+                // Autocollant, message vocal, fichier... Dans un groupe, le bot les ignore
+                if (chatId > 0) sendTextMessage(chatId, "Je lis seulement le texte et les photos.");
+                return;
+            }
             UserMessage userMessage = UserMessage.builder()
                     .text(query)
                     .media(mediaList)
