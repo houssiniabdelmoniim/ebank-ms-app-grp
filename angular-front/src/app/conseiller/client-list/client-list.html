@@ -1,0 +1,53 @@
+<div class="eb-wrap page">
+  <h1 class="eb-title">Demandes de crédit</h1>
+
+  @if (credits.error()) {
+    <p role="alert">Impossible de charger les demandes.</p>
+    <button (click)="credits.reload()" class="eb-btn eb-btn-main" type="button">Réessayer</button>
+  } @else if (!credits.hasValue()) {
+    <p class="eb-soft">Chargement…</p>
+  } @else {
+    <div class="columns">
+      <section class="eb-tile" aria-label="Liste des demandes">
+        @for (credit of all(); track credit.reference) {
+          <button
+            (click)="select(credit.reference)"
+            [attr.aria-pressed]="credit.reference === selectedReference()"
+            class="row"
+            type="button"
+          >
+            <span>{{ credit.reference }}<br /><small>{{ credit.requestedAt | date: 'dd/MM/yyyy HH:mm' }}</small></span>
+            <span>{{ formatAmount(credit.amount) }}<br /><small>{{ status[credit.status] }}</small></span>
+          </button>
+        } @empty {
+          <p class="eb-soft">Aucune demande pour le moment.</p>
+        }
+      </section>
+
+      <section class="eb-tile" aria-label="Détail de la demande">
+        @if (selected(); as credit) {
+          <h2>{{ credit.reference }}</h2>
+          <p>{{ formatAmount(credit.amount) }} sur {{ credit.durationMonths }} mois</p>
+          <p>Canal : {{ credit.channel === 'TELEGRAM' ? 'Telegram' : 'Site' }}</p>
+          <p>Statut : {{ status[credit.status] }}</p>
+          @if (credit.status === 'PENDING') {
+            <label for="reason">Motif (obligatoire)</label>
+            <textarea [(ngModel)]="reason" id="reason" rows="3" maxlength="2000"></textarea>
+            <div class="actions">
+              <button (click)="decide('ACCEPTED')" [disabled]="!reason().trim() || sending()" class="eb-btn eb-btn-main" type="button">Accepter</button>
+              <button (click)="decide('REFUSED')" [disabled]="!reason().trim() || sending()" class="eb-btn" type="button">Refuser</button>
+            </div>
+          } @else {
+            <p>Motif : {{ credit.reason }}</p>
+          }
+          @if (error()) {
+            <p role="alert">{{ error() }}</p>
+          }
+        } @else {
+          <p class="eb-soft">Choisissez une demande dans la liste.</p>
+        }
+      </section>
+    </div>
+  }
+</div>
+
