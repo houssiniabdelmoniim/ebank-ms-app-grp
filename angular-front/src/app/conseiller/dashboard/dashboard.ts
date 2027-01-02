@@ -11,3 +11,8 @@ interface CreditStats {
   refused: number;
   averageDelayHours: number;
 }
+@Component({
+  imports: [DecimalPipe, FormsModule],
+  selector: 'app-dashboard',
+
+})
