@@ -57,7 +57,7 @@ Application bancaire basée sur une **architecture microservices** (Spring Boot 
 Lancer d'abord Keycloak et Kafka, depuis la racine du projet :
 
 ```bash
-docker run -d --name ebank-keycloak -p 8180:8080 \
+docker run -d --name ebank-keycloak -p 127.0.0.1:8180:8080 \
   -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin \
   -v "$PWD/keycloak:/opt/keycloak/data/import:ro" \
   -v "$PWD/keycloak/themes:/opt/keycloak/themes:ro" \
@@ -146,7 +146,7 @@ La page de connexion utilise le thème `ebank`, rangé dans `keycloak/themes`. S
 | `client2` | `client2` | `CLIENT` |
 | `conseiller1` | `conseiller1` | `CONSEILLER` |
 
-Ces comptes sont fictifs et réservés à la démonstration locale.
+Ces comptes sont fictifs et réservés à la démonstration locale. Après plusieurs mots de passe faux, Keycloak bloque le compte pendant un moment.
 
 | Client Keycloak | Usage |
 |---|---|
@@ -185,6 +185,7 @@ Le rôle `SERVICE` est réservé aux appels entre microservices : `ebank-service
 - Un client ne voit que ses comptes. Le lien entre son `sub` et son id de client est dans `config-repo/application.properties` (`ebank.customers`).
 - L'assistant suit les mêmes droits : un conseiller dispose de tous les outils, un client seulement de ceux qui lisent ses comptes, avec un id imposé par le serveur. Sur Discord et Telegram, l'assistant ne connaît pas l'identité de la personne : il n'a donc accès à aucune donnée de la banque. Seul le parcours de crédit de Telegram agit pour un client, une fois son chat lié.
 - `config-service` répond seulement depuis la machine locale. Pour l'ouvrir, par exemple dans Docker : `CONFIG_SERVER_ADDRESS=0.0.0.0`.
+- `discovery-service` aussi, car Eureka n'a pas de mot de passe. Pour l'ouvrir : `DISCOVERY_SERVER_ADDRESS=0.0.0.0`.
 
 ### Pages d'erreur
 
