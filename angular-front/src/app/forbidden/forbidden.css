@@ -1,0 +1,16 @@
+.message {
+  padding-block: 120px;
+}
+
+.eb-title {
+  max-width: 560px;
+}
+
+.eb-soft {
+  margin: 20px 0;
+  font-size: 18px;
+}
+
+.eb-btn {
+  text-decoration: none;
+}
