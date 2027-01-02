@@ -76,6 +76,10 @@ a.eb-btn {
   transition: transform 0.35s var(--eb-spring);
 }
 
+.pending[aria-pressed='true'] .seal {
+  background: #fff;
+}
+
 .eb-row:hover .seal {
   transform: scale(1.12) rotate(-8deg);
 }
