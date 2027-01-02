@@ -46,7 +46,18 @@ export class CreditList {
     if (!credit || !reason || this.sending()) return;
     this.sending.set(true);
     this.error.set('');
-
+    this.http.put(`${this.url}/${credit.reference}/decision`, { status, reason }).subscribe({
+      next: () => {
+        this.sending.set(false);
+        this.credits.reload();
+      },
+      error: (response: HttpErrorResponse) => {
+        this.sending.set(false);
+        this.error.set(response.error?.detail ?? 'La décision n’a pas été enregistrée. Réessayez.');
+        // 409 : un autre conseiller a déjà décidé, on recharge la liste
+        if (response.status === 409) this.credits.reload();
+      },
+    });
   }
 
 }
