@@ -15,7 +15,8 @@ export class CreditCard {
   readonly name = input.required<string>();
   readonly amount = input.required<number>();
   readonly months = input.required<number>();
-  readonly status = input<CreditStatus>('PENDING');
+  // Sans statut, la carte montre un projet pas encore envoyé
+  readonly status = input<CreditStatus>();
 
   protected readonly look = CREDIT_STATUS;
   protected readonly restAngles = [10, -18, 4];

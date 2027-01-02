@@ -1,6 +1,6 @@
 <div class="card-body" [appTilt]="restAngles" [class.refused]="status() === 'REFUSED'">
   <app-silk
-    [palette]="look[status()].palette"
+    [palette]="look[status() ?? 'PENDING'].palette"
     [ground]="status() === 'REFUSED' ? '#EEF0FA' : '#1420D8'"
     [shape]="silkShape"
     [wide]="0.75"
@@ -8,7 +8,9 @@
   <div class="text">
     <div class="line">
       <span>{{ name() }}</span>
-      <i class="seal bi" [class]="look[status()].icon" aria-hidden="true"></i>
+      @if (status(); as value) {
+        <i class="seal bi" [class]="look[value].icon" aria-hidden="true"></i>
+      }
     </div>
     <div>
       <app-rolling-amount class="amount" [amount]="amount()" />
