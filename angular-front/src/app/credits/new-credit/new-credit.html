@@ -84,6 +84,10 @@
             <dt>Durée</dt>
             <dd>{{ months() }} mois</dd>
           </div>
+          <div>
+            <dt>Mensualité estimée</dt>
+            <dd>{{ formatAmount(payment()!) }}</dd>
+          </div>
         </dl>
         @if (error()) {
           <p class="help invalid" role="alert">{{ error() }}</p>

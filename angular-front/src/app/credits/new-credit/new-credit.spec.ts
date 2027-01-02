@@ -43,6 +43,7 @@ describe('NewCredit', () => {
     await fill('50000', '24');
     expect(page.textContent).toContain('Récapitulatif');
     expect(page.textContent).toContain('24 mois');
+    expect(page.textContent).toContain('Mensualité estimée');
     backend.expectNone(url);
 
     await click('Confirmer');
