@@ -77,10 +77,7 @@ export class NewCredit {
   );
 
   constructor() {
-    inject(RibbonScene).use(() => ({
-      page: 'accounts',
-      palette: this.step() === 'done' ? 'accepted' : 'current',
-    }));
+    inject(RibbonScene).use(() => ({ page: 'accounts', palette: 'current' }));
   }
 
   protected review() {
