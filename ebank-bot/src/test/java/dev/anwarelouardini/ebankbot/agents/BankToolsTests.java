@@ -12,11 +12,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 class BankToolsTests {
     private final BankTools bankTools = new BankTools(ToolCallbackProvider.from(
             tool("listerClients"), tool("creerCompte"), tool("trouverCompte"),
-            tool("listerComptesDuClient"), tool("calculerSoldeTotal")));
+            tool("listerComptesDuClient"), tool("calculerSoldeTotal"),
+            tool("deposerDemandeCredit"), tool("suivreDemandesCredit")));
 
     @Test
-    void donneTousLesOutilsAuConseiller() {
-        assertThat(bankTools.forUser(BankUser.advisor("web:conseiller1"))).hasSize(5);
+    void donneLesOutilsDeLaBanqueAuConseillerMaisPasCeuxDuCredit() {
+        assertThat(bankTools.forUser(BankUser.advisor("web:conseiller1")))
+                .extracting(tool -> tool.getToolDefinition().name())
+                .hasSize(5)
+                .doesNotContain("deposerDemandeCredit", "suivreDemandesCredit");
     }
 
     @Test

@@ -104,6 +104,8 @@ cd angular-front && npm install && npm start
 | `OPENAI_TEMPERATURE` | Facultatif, `0` par défaut. Mettre `1` avec un modèle de raisonnement comme GPT-5 |
 | `CUSTOMER_MCP_URL` | Facultatif, `http://localhost:9000/mcp` par défaut |
 | `EBANK_MCP_URL` | Facultatif, `http://localhost:9001/mcp` par défaut |
+| `CREDIT_MCP_URL` | Facultatif, `http://localhost:9003/mcp` par défaut |
+| `CREDIT_SERVICE_URL` | Facultatif, `http://localhost:9003` par défaut |
 | `DISCORD_TOKEN` | Token du bot Discord |
 | `TELEGRAM_TOKEN` | Token du bot Telegram |
 
@@ -180,7 +182,7 @@ Ces comptes sont fictifs et réservés à la démonstration locale.
 Le rôle `SERVICE` est réservé aux appels entre microservices : `ebank-service` obtient son propre token pour lire les clients dans `customer-service`, `releves-service` pour lire les comptes dans `ebank-service`, et `ebank-bot` pour appeler les outils MCP.
 
 - Un client ne voit que ses comptes. Le lien entre son `sub` et son id de client est dans `config-repo/application.properties` (`ebank.customers`).
-- L'assistant suit les mêmes droits : un conseiller dispose de tous les outils, un client seulement de ceux qui lisent ses comptes, avec un id imposé par le serveur. Sur Discord et Telegram, l'identité n'est pas encore vérifiée : le bot n'a donc accès à aucune donnée de la banque.
+- L'assistant suit les mêmes droits : un conseiller dispose de tous les outils, un client seulement de ceux qui lisent ses comptes, avec un id imposé par le serveur. Sur Discord et Telegram, l'assistant ne connaît pas l'identité de la personne : il n'a donc accès à aucune donnée de la banque. Seul le parcours de crédit de Telegram agit pour un client, une fois son chat lié.
 - `config-service` répond seulement depuis la machine locale. Pour l'ouvrir, par exemple dans Docker : `CONFIG_SERVER_ADDRESS=0.0.0.0`.
 
 ### Pages d'erreur
@@ -364,6 +366,40 @@ curl -H "Authorization: Bearer $TOKEN_CLIENT" http://localhost:9999/RELEVES-SERV
 
 Dans Angular, la page `/lier-telegram` demande un code à `credit-service` et affiche la commande à envoyer au bot : `/lier <code>`. Le code sert une seule fois et expire après 5 minutes.
 
+### Demander un crédit sur Telegram
+
+| Commande | Effet |
+|---|---|
+| `/lier <code>` | Lier le chat au compte du client |
+| `/credit` | Demander le montant, puis la durée, puis afficher un récapitulatif |
+| `OUI` | Déposer la demande et donner sa référence. Seul ce mot confirme |
+| `NON` ou `/annuler` | Abandonner : rien n'est déposé |
+| `/suivi` | Voir ses demandes, leur statut et le motif de la décision |
+
+| Dépôt confirmé par OUI | Suivi, puis demande abandonnée avec NON |
+|:--:|:--:|
+| ![Dépôt sur Telegram](docs/screenshots/telegram-depot.jpg) | ![Suivi et abandon sur Telegram](docs/screenshots/telegram-abandon.jpg) |
+
+- Ce parcours est écrit dans `CreditConversation`, sans le modèle d'IA. L'assistant n'a pas accès aux outils de crédit : il ne peut pas déposer une demande à la place du client.
+- Le bot transmet le `chatId` donné par Telegram. `credit-service` en déduit le client.
+- Une demande sans réponse pendant 10 minutes est oubliée, et un redémarrage du bot efface les demandes en cours.
+
+`credit-service` doit être démarré avant `ebank-bot`. Le parcours de crédit n'utilise pas de modèle d'IA. Pour l'essayer sans clé OpenAI ni bot Discord :
+
+```bash
+export TELEGRAM_TOKEN=...
+export OPENAI_API_KEY=inutile DISCORD_TOKEN=inutile
+export SPRING_AUTOCONFIGURE_EXCLUDE=com.zgamelogic.discord.components.DiscordBot
+```
+
+| Scénario | Résultat attendu |
+|---|---|
+| Envoyer `/credit` avant `/lier` | Le bot explique comment lier le compte |
+| Répondre « ok » au récapitulatif | Rien n'est déposé, le bot redemande OUI ou NON |
+| Arrêter avant le OUI | Aucune demande dans `credit-service` |
+| Envoyer OUI deux fois | Une seule demande |
+| `/suivi` après la décision du conseiller | Nouveau statut et motif |
+
 ## 📝 Pages de demande de crédit
 
 Ces deux pages sont réservées au rôle `CLIENT` et appellent `credit-service` via la gateway. Le lien « Crédits » du menu ouvre la liste des demandes.
@@ -476,3 +512,5 @@ Au démarrage, `customer-service` crée 3 clients (Ahmed, Ali, Mohammed) et `eba
 **Anwar El Ouardini** — [@anwarelouardini](https://github.com/anwarelouardini)
 
 **Abdelmoniim Houssini** — [@houssiniabdelmoniim](https://github.com/houssiniabdelmoniim)
+
+**Oussama Ougui** — [@oussamaougui-OG](https://github.com/oussamaougui-OG)
