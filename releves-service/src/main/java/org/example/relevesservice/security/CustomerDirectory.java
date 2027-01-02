@@ -9,7 +9,7 @@ import java.util.Optional;
  * Fait le lien entre le sub Keycloak et le customerId des comptes.
  * Si le token contient un jour le customerId, seule cette classe est à remplacer.
  */
-@ConfigurationProperties("releves")
+@ConfigurationProperties("ebank")
 public record CustomerDirectory(Map<String, Long> customers) {
 
     public CustomerDirectory {
