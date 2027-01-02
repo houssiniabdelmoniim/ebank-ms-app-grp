@@ -10,6 +10,8 @@ import org.apache.kafka.streams.kstream.Materialized;
 import org.apache.kafka.streams.state.KeyValueStore;
 import org.example.dataanalyticsservice.model.CreditEvent;
 import org.example.dataanalyticsservice.model.CreditState;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.annotation.EnableKafkaStreams;
@@ -20,6 +22,8 @@ import java.util.List;
 @Configuration
 @EnableKafkaStreams
 public class CreditStreamsTopology {
+
+    private static final Logger log = LoggerFactory.getLogger(CreditStreamsTopology.class);
 
     public static final String STORE = "credits-store";
 
@@ -40,7 +44,7 @@ public class CreditStreamsTopology {
                                 .withValueSerde(stateSerde));
 
         states.toStream().foreach((reference, state) ->
-                System.out.println("State: " + reference + " -> " + state));
+                log.info("Demande {} : {}", reference, state.status()));
 
         return states;
     }
