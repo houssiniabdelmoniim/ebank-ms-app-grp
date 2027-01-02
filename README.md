@@ -57,7 +57,7 @@ Application bancaire basée sur une **architecture microservices** (Spring Boot 
 Lancer d'abord Keycloak et Kafka, depuis la racine du projet :
 
 ```bash
-docker run -d --name ebank-keycloak -p 127.0.0.1:8180:8080 \
+docker run -d --name ebank-keycloak -p 8180:8080 \
   -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin \
   -v "$PWD/keycloak:/opt/keycloak/data/import:ro" \
   -v "$PWD/keycloak/themes:/opt/keycloak/themes:ro" \
