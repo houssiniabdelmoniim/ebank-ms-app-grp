@@ -132,4 +132,12 @@ a.eb-btn {
   .eb-tabs button {
     font-size: 13px;
   }
+
+  .heading .actions {
+    gap: 8px;
+  }
+
+  .heading .eb-btn {
+    padding-inline: 13px;
+  }
 }
