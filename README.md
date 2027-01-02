@@ -63,7 +63,7 @@ docker run -d --name ebank-keycloak -p 127.0.0.1:8180:8080 \
   -v "$PWD/keycloak/themes:/opt/keycloak/themes:ro" \
   quay.io/keycloak/keycloak:26.8.4 start-dev --import-realm
 
-docker run -d --name ebank-kafka -p 9092:9092 apache/kafka:4.2.2
+docker run -d --name ebank-kafka -p 127.0.0.1:9092:9092 apache/kafka:4.2.2
 ```
 
 Lancer ensuite les services dans cet ordre (chacun dans son terminal). `config-service` doit être prêt avant les autres, car ils lui demandent leur configuration au démarrage :
