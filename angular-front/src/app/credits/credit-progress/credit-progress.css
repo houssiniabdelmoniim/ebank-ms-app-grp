@@ -1,0 +1,62 @@
+ol {
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: 16px;
+  padding-bottom: 32px;
+}
+
+li:last-child {
+  padding-bottom: 0;
+}
+
+li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 44px;
+  bottom: 0;
+  left: 21px;
+  width: 2px;
+  background: #d5dbf2;
+}
+
+li.reached::before {
+  background: var(--eb-blue);
+}
+
+.point {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #e3e7f8;
+  color: var(--eb-soft);
+  font-size: 19px;
+}
+
+.reached .point {
+  background: var(--eb-blue);
+  color: #fff;
+}
+
+.accepted li:last-child .point {
+  background: #d6f5ea;
+  color: #0a6b50;
+}
+
+.refused li:last-child .point {
+  background: #fbe1e5;
+  color: #b3202e;
+}
+
+strong {
+  font-weight: 550;
+}
