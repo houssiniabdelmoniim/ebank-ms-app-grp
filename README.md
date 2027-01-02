@@ -374,7 +374,7 @@ Ces deux pages sont réservées au rôle `CLIENT` et appellent `credit-service` 
 | ![Récapitulatif](docs/screenshots/credit-confirmation.jpg) | **Confirmation**<br>Le client vérifie le récapitulatif. Rien n'est envoyé avant le clic sur « Confirmer la demande ». |
 | ![Référence](docs/screenshots/credit-reference.jpg) | **Référence**<br>La demande est enregistrée. Sa référence s'affiche sur la carte, avec les étapes qui suivent. |
 | ![Statut](docs/screenshots/credit-statut.jpg) | **Statut d'une demande** (`/credits`)<br>La carte et le ruban prennent la couleur du statut. Les flèches passent d'une demande à l'autre. |
-| ![Liste](docs/screenshots/credit-liste.jpg) | **Mes demandes**<br>Le client voit toutes ses demandes, du site et de Telegram, et les filtre par statut. |
+| ![Liste](docs/screenshots/credit-liste.jpg) | **Mes demandes**<br>Le client voit toutes ses demandes, du site et de Telegram, et les filtre par statut. Le suivi montre le canal, les dates et la décision de la demande choisie. |
 
 Le formulaire vérifie les mêmes limites que `credit-service`, qui les contrôle toujours de son côté. Si la réponse du service n'arrive pas, la page conseille de regarder la liste avant de recommencer, pour ne pas déposer la demande deux fois.
 
