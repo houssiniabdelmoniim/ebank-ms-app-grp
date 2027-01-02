@@ -119,7 +119,7 @@ export TELEGRAM_TOKEN=...
 
 | URL | Description |
 |---|---|
-| http://localhost:4200 | Application Angular (`/accounts`, `/ebank-bot`, `/credits`, `/credits/nouvelle-demande`, `/notifications`, `/releves`, `/lier-telegram`) |
+| http://localhost:4200 | Application Angular (`/accounts`, `/ebank-bot`, `/credits`, `/credits/nouvelle-demande`, `/notifications`, `/releves`, `/lier-telegram`, `/conseiller/demandes`, `/conseiller/tableau-de-bord`) |
 | http://localhost:8761 | Dashboard Eureka |
 | http://localhost:9999/EBANK-SERVICE/accounts | Comptes via la gateway (token requis) |
 | http://localhost:9999/EBANK-BOT/chat?query=Bonjour | Chat avec l'agent via la gateway (token requis) |
