@@ -4,6 +4,8 @@ import dev.anwarelouardini.ebankbot.agents.BankUser;
 import dev.anwarelouardini.ebankbot.agents.EbankAIAgent;
 import dev.anwarelouardini.ebankbot.credit.CreditConversation;
 import jakarta.annotation.PostConstruct;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.content.Media;
@@ -30,6 +32,7 @@ import java.util.Optional;
 
 @Component
 public class TelegramBot extends TelegramLongPollingBot {
+    private static final Logger log = LoggerFactory.getLogger(TelegramBot.class);
     @Value("${telegram.token}")
     private String telegramBotToken;
     private EbankAIAgent aiAgent;
@@ -100,7 +103,17 @@ public class TelegramBot extends TelegramLongPollingBot {
             String answer = aiAgent.chat(new Prompt(userMessage), BankUser.unknown("telegram:" + chatId));
             sendTextMessage(chatId, answer);
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            // Seulement le type : le texte d'une erreur peut contenir l'adresse d'une photo, donc le token du bot
+            log.error("Message Telegram non traité : {}", e.getClass().getName());
+            apologize(telegraRequest.getMessage().getChatId());
+        }
+    }
+
+    private void apologize(long chatId) {
+        try {
+            sendTextMessage(chatId, "Le service est indisponible pour le moment. Réessayez dans un instant.");
+        } catch (TelegramApiException e) {
+            log.error("Telegram est injoignable : {}", e.getClass().getName());
         }
     }
 

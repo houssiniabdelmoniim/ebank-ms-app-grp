@@ -14,8 +14,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 class TelegramBotTests {
 
@@ -37,6 +39,15 @@ class TelegramBotTests {
 
         assertThat(sent).containsExactly("Je lis seulement le texte et les photos.");
         verifyNoInteractions(agent);
+    }
+
+    @Test
+    void previentLUtilisateurQuandLAssistantEchoue() {
+        when(agent.chat(any(), any())).thenThrow(new IllegalStateException("panne"));
+
+        bot.onUpdateReceived(message(42, "Bonjour"));
+
+        assertThat(sent).singleElement().asString().contains("indisponible").doesNotContain("panne");
     }
 
     private Update message(long chatId, String text) {
