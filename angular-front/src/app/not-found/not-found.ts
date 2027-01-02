@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { RibbonScene } from '../services/ribbon-scene';
 
 @Component({
   imports: [RouterLink],
@@ -13,4 +14,8 @@ import { RouterLink } from '@angular/router';
     </section>
   `,
 })
-export class NotFound {}
+export class NotFound {
+  constructor() {
+    inject(RibbonScene).use(() => ({ page: 'assistant', palette: 'current' }));
+  }
+}
