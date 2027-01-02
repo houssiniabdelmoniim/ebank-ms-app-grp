@@ -3,9 +3,13 @@
     @switch (step()) {
       @case ('form') {
         <h1 class="eb-title eb-up">Demandez votre crédit</h1>
-        <p class="intro eb-soft eb-up eb-late">
-          Indiquez le montant et la durée. Un conseiller étudie ensuite votre demande.
-        </p>
+        @if (payment(); as value) {
+          <p class="intro">Mensualité estimée</p>
+          <app-rolling-amount class="payment" [amount]="value" />
+          <p class="eb-soft">Taux d'exemple de {{ ratePercent }} % par an</p>
+        } @else {
+          <p class="intro eb-soft">La mensualité estimée s'affichera ici.</p>
+        }
       }
       @case ('review') {
         <h1 class="eb-title eb-up">Vérifiez votre demande</h1>
@@ -50,14 +54,6 @@
             label="Durée en mois"
             name="months"
           />
-
-          <p class="help" aria-live="polite">
-            @if (payment(); as value) {
-              Environ <strong>{{ formatAmount(value) }}</strong> par mois, avec un taux d'exemple de {{ ratePercent }} % par an
-            } @else {
-              La mensualité estimée s'affichera ici.
-            }
-          </p>
 
           <button class="eb-btn eb-btn-main" type="submit">
             Continuer <i class="bi bi-arrow-right"></i>

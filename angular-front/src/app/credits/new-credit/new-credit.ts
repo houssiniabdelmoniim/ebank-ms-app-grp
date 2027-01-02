@@ -3,6 +3,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
+import { RollingAmount } from '../../design/rolling-amount';
 import { formatAmount } from '../../model/account.model';
 import {
   AMOUNT_STOPS,
@@ -22,7 +23,7 @@ const { minAmount, maxAmount, minMonths, maxMonths } = CREDIT_LIMITS;
 const START = { amount: 50000, months: 24 };
 
 @Component({
-  imports: [CreditCard, CreditField, FormsModule, RouterLink],
+  imports: [CreditCard, CreditField, FormsModule, RollingAmount, RouterLink],
   selector: 'app-new-credit',
   styleUrl: './new-credit.css',
   templateUrl: './new-credit.html',

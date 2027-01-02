@@ -68,7 +68,8 @@ describe('NewCredit', () => {
   });
 
   it('estime la mensualité pendant la saisie', async () => {
-    expect(page.textContent?.replace(/\s/g, ' ')).toContain('2 193,57');
+    const payment = page.querySelector('.payment')?.getAttribute('aria-label');
+    expect(payment?.replace(/\s/g, ' ')).toContain('2 193,57');
 
     const amount = page.querySelector<HTMLInputElement>('#amount')!;
     amount.value = '';

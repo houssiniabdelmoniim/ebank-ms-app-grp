@@ -13,6 +13,13 @@
   font-size: 18px;
 }
 
+.payment {
+  margin: 2px 0 6px;
+  font-size: 56px;
+  font-weight: 350;
+  letter-spacing: -0.05em;
+}
+
 form {
   display: grid;
   gap: 28px;
