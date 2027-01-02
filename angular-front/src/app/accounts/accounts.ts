@@ -76,7 +76,7 @@ export class Accounts {
   }
 
   protected ask(question: string) {
-    this.router.navigate(['/ebank-bot'], { queryParams: { question } });
+    this.router.navigate(['/ebank-bot'], { state: { question } });
   }
 
   protected async copyId(id: string) {

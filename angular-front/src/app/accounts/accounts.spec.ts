@@ -66,7 +66,7 @@ describe('Accounts', () => {
     await click('Interroger');
 
     expect(navigate).toHaveBeenCalledWith(['/ebank-bot'], {
-      queryParams: { question: 'Quel est le solde du compte aaaaaaaa-1 ?' },
+      state: { question: 'Quel est le solde du compte aaaaaaaa-1 ?' },
     });
   });
 

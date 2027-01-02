@@ -2,7 +2,7 @@
   <div>
     <h1 class="eb-title eb-up">Que <span>voulez-vous</span> savoir ?</h1>
     <p class="eb-soft status eb-up eb-late" role="status">
-      {{ busy() ? 'Je consulte les comptes…' : 'Comptes, soldes et totaux de chaque client' }}
+      {{ busy() ? 'Je consulte les comptes…' : (advisor ? 'Comptes, soldes et totaux de chaque client' : 'Vos comptes, vos soldes et vos totaux') }}
     </p>
     <div class="examples eb-up eb-late">
       @for (example of examples; track example) {
