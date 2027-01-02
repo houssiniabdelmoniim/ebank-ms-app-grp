@@ -1,48 +1,68 @@
 package net.sahmi.creditservice.events;
 
 import net.sahmi.creditservice.entities.CreditStatus;
+import net.sahmi.creditservice.entities.PendingEvent;
+import net.sahmi.creditservice.repository.PendingEventRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.event.EventListener;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.event.TransactionPhase;
-import org.springframework.transaction.event.TransactionalEventListener;
+
+import java.util.concurrent.ExecutionException;
 
 @Component
 public class CreditEventPublisher {
 
     private static final Logger log = LoggerFactory.getLogger(CreditEventPublisher.class);
 
+    private final PendingEventRepository pendingEventRepository;
     private final KafkaTemplate<String, Object> kafkaTemplate;
     private final String requestedTopic;
     private final String decidedTopic;
 
-    public CreditEventPublisher(KafkaTemplate<String, Object> kafkaTemplate,
+    public CreditEventPublisher(PendingEventRepository pendingEventRepository,
+                                KafkaTemplate<String, Object> kafkaTemplate,
                                 @Value("${ebank.topics.credit-requested}") String requestedTopic,
                                 @Value("${ebank.topics.credit-decided}") String decidedTopic) {
+        this.pendingEventRepository = pendingEventRepository;
         this.kafkaTemplate = kafkaTemplate;
         this.requestedTopic = requestedTopic;
         this.decidedTopic = decidedTopic;
     }
 
-    // Après le commit : un événement n'annonce jamais une demande qui n'est pas dans la base
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void publish(CreditEvent event) {
-        String topic = event.status() == CreditStatus.PENDING ? requestedTopic : decidedTopic;
-        try {
-            // La référence comme clé garde l'ordre des événements d'une même demande
-            kafkaTemplate.send(topic, event.reference(), event).whenComplete((result, error) -> {
-                if (error != null) logFailure(topic, event, error);
-            });
-        } catch (RuntimeException e) {
-            // La demande est déjà enregistrée : une panne de Kafka ne doit pas renvoyer une erreur au client
-            logFailure(topic, event, e);
+    // Dans la même transaction que la demande : les deux sont enregistrés, ou aucun des deux
+    @EventListener
+    public void record(CreditEvent event) {
+        pendingEventRepository.save(event.toPendingEvent());
+    }
+
+    // Une ligne est supprimée seulement quand Kafka a confirmé la réception.
+    // Un arrêt entre les deux renvoie l'événement : les autres services reconnaissent le doublon à son eventId.
+    @Scheduled(fixedDelay = 1000)
+    public void publishPendingEvents() {
+        for (PendingEvent pendingEvent : pendingEventRepository.findTop100ByOrderByIdAsc()) {
+            // On s'arrête au premier échec pour garder l'ordre, et on réessaie au prochain passage
+            if (!send(CreditEvent.from(pendingEvent))) return;
+            pendingEventRepository.delete(pendingEvent);
         }
     }
 
-    private void logFailure(String topic, CreditEvent event, Throwable error) {
-        log.error("Événement {} non publié dans {} pour la demande {}", event.eventId(), topic, event.reference(), error);
+    private boolean send(CreditEvent event) {
+        String topic = event.status() == CreditStatus.PENDING ? requestedTopic : decidedTopic;
+        try {
+            // La référence comme clé garde l'ordre des événements d'une même demande
+            kafkaTemplate.send(topic, event.reference(), event).get();
+            return true;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (ExecutionException | RuntimeException e) {
+            log.warn("Événement {} non publié dans {} pour la demande {}, nouvel essai prévu : {}",
+                    event.eventId(), topic, event.reference(), e.getMessage());
+        }
+        return false;
     }
 
 }

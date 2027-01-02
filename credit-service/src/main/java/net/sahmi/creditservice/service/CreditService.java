@@ -99,7 +99,7 @@ public class CreditService {
         return creditRequestRepository.findAll(Sort.by(Sort.Direction.DESC, "requestedAt"));
     }
 
-    // CreditEventPublisher envoie l'événement à Kafka une fois la transaction validée
+    // CreditEventPublisher enregistre l'événement avec la demande, puis l'envoie à Kafka
     private CreditRequest saveAndPublish(CreditRequest creditRequest) {
         CreditRequest saved = creditRequestRepository.save(creditRequest);
         eventPublisher.publishEvent(CreditEvent.from(saved));
