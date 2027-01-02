@@ -28,8 +28,8 @@ describe('App', () => {
     const text = await render(true);
     expect(text).toContain('client1');
     expect(text).toContain('Notifications');
-    expect(text).toContain('Mes relevés');
-    expect(text).toContain('Lier mon Telegram');
+    expect(text).toContain('Relevés');
+    expect(text).toContain('Telegram');
     expect(text).toContain('Se déconnecter');
   });
 });

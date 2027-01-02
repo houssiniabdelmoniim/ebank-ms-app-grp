@@ -15,6 +15,8 @@ const LINKS: NavLink[] = [
   { path: '/accounts', label: 'Comptes' },
   { path: '/ebank-bot', label: 'Assistant' },
   { path: '/notifications', label: 'Notifications', role: 'CLIENT' },
+  { path: '/releves', label: 'Relevés', role: 'CLIENT' },
+  { path: '/lier-telegram', label: 'Telegram', role: 'CLIENT' },
 ];
 
 @Component({
