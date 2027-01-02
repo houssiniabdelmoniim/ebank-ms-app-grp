@@ -30,4 +30,8 @@ export class CreditList {
   protected sending = signal(false);
   protected error = signal('');
 
+  constructor() {
+    inject(RibbonScene).use(() => ({ page: 'notifications', palette: 'current' }));
+  }
+
 }
