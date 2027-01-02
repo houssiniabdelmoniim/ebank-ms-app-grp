@@ -30,6 +30,7 @@ Application bancaire basée sur une **architecture microservices** (Spring Boot 
 | `ebank-bot` | 9002 | Agent IA (`ChatClient` + mémoire de conversation + outils MCP), endpoint `/chat`, bots Discord et Telegram |
 | `releves-service` | 9005 | Calcule les relevés mensuels avec Spring Batch et expose les relevés du client |
 | `notification-service` | 9004 | Consomme les décisions de crédit depuis Kafka et expose les notifications du client |
+| `data-analytics-service` | 8060 | Kafka Streams : statistiques des demandes de crédit |
 | `angular-front` | 4200 | Interface web : connexion, comptes, chat avec l'agent et notifications |
 
 ## 🛠️ Stack technique
@@ -58,6 +59,7 @@ Lancer d'abord Keycloak et Kafka, depuis la racine du projet :
 docker run -d --name ebank-keycloak -p 8180:8080 \
   -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin \
   -v "$PWD/keycloak:/opt/keycloak/data/import:ro" \
+  -v "$PWD/keycloak/themes:/opt/keycloak/themes:ro" \
   quay.io/keycloak/keycloak:26.8.4 start-dev --import-realm
 
 docker run -d --name ebank-kafka -p 9092:9092 apache/kafka:4.2.2
@@ -77,6 +79,8 @@ cd customer-service && ./mvnw spring-boot:run
 cd ebank-service    && ./mvnw spring-boot:run
 cd notification-service && ./mvnw spring-boot:run
 cd releves-service  && ./mvnw spring-boot:run
+
+cd data-analytics-service && ./mvnw spring-boot:run
 
 # 4. Gateway
 cd gateway-service  && ./mvnw spring-boot:run
@@ -123,10 +127,13 @@ export TELEGRAM_TOKEN=...
 | http://localhost:9001/accounts | API comptes (token requis) |
 | http://localhost:9000/h2-console · http://localhost:9001/h2-console | Consoles H2 |
 | http://localhost:9000/swagger-ui.html · http://localhost:9001/swagger-ui.html | Swagger UI |
+| http://localhost:9999/DATA-ANALYTICS-SERVICE/analytics/credits | Statistiques de crédit via la gateway (token requis) |
 
 ## 🔐 Connexion et rôles
 
 Le realm Keycloak `ebank` est importé au démarrage depuis `keycloak/ebank-realm.json`. Un realm déjà importé n'est pas mis à jour : après une modification du fichier, supprimer puis recréer le conteneur.
+
+La page de connexion utilise le thème `ebank`, rangé dans `keycloak/themes`. Sans ce dossier, Keycloak affiche sa page par défaut. Le ruban animé vient du front : après une modification de `silk-painter.ts` ou `silk-shaders.ts`, lancer `npm run keycloak:ribbon` dans `angular-front`.
 
 | Compte | Mot de passe | Rôle |
 |---|---|---|
@@ -245,6 +252,17 @@ curl -H "Authorization: Bearer $TOKEN_CLIENT" http://localhost:9999/RELEVES-SERV
 
 Dans Angular, la page `/lier-telegram` demande un code à `credit-service` et affiche la commande à envoyer au bot : `/lier <code>`. Le code sert une seule fois et expire après 5 minutes.
 
+## 📊 Statistiques de crédit
+
+`data-analytics-service` consomme les topics `credit-requested` et `credit-decided`, avec la référence de la demande comme clé. Il conserve un état par référence : un événement reçu plusieurs fois n'est compté qu'une fois.
+
+`GET /analytics/credits?from=2027-01-01&to=2027-01-31` (les deux dates sont facultatives et portent sur la date de la demande)
+
+```json
+{ "pending": 0, "accepted": 1, "refused": 0, "averageDelayHours": 3.0 }
+```
+ ![Analytics](docs/screenshots/analytics) 
+
 ## 📡 API REST
 
 **customer-service**
@@ -311,6 +329,8 @@ Le même agent est accessible depuis l'interface web (`/ebank-bot`), Discord et 
 
 Au démarrage, `customer-service` crée 3 clients (Ahmed, Ali, Mohammed) et `ebank-service` génère 5 comptes par client (`CPT-1-1`, `CPT-1-2`...), avec les opérations des 3 derniers mois et du mois en cours. Leurs bases H2 sont en mémoire : ces données sont recréées à chaque redémarrage, avec les mêmes identifiants.
 
-## 👤 Auteur
+## 👤 Auteurs
 
 **Anwar El Ouardini** — [@anwarelouardini](https://github.com/anwarelouardini)
+
+**Abdelmoniim Houssini** — [@houssiniabdelmoniim](https://github.com/houssiniabdelmoniim)

@@ -1,0 +1,39 @@
+<div class="tilt" [appTilt]="restAngles">
+  <div #holder class="holder">
+    <button
+      (click)="flipped.set(!flipped())"
+      [class.flipped]="flipped()"
+      [attr.aria-label]="flipped() ? 'Voir le recto de la carte' : 'Voir le verso de la carte'"
+      class="card-body"
+      type="button"
+    >
+      <span class="side front">
+        <app-silk ground="#1420D8" [shape]="silkShape" [wide]="0.62" />
+        <span class="light"></span>
+        <span class="text">
+          <span class="line">
+            <app-logo [size]="32" [plain]="true" />
+            <svg width="46" height="36" viewBox="0 0 46 36" fill="none" stroke="#B99B62" aria-hidden="true">
+              <rect x=".5" y=".5" width="45" height="35" rx="7" fill="#F1E3C4" />
+              <path d="M0 12H15V24H0M46 12H31V24H46M15 0V36M31 0V36M15 18H31" />
+            </svg>
+          </span>
+          <span>
+            <span class="owner">Client {{ account().customerId }}</span>
+            <span class="line">
+              <span>{{ isSaving(account()) ? 'Épargne' : 'Courant' }}</span>
+              <span>{{ shortId(account()) }}</span>
+            </span>
+          </span>
+        </span>
+      </span>
+      <span class="side back">
+        <span class="stripe"></span>
+        <span class="eb-soft">Identifiant du compte</span>
+        <span class="id">{{ account().id }}</span>
+        <span class="eb-soft">{{ accountLabel(account()) }}</span>
+        <span class="balance">{{ formatAmount(account().balance) }}</span>
+      </span>
+    </button>
+  </div>
+</div>

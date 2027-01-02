@@ -31,6 +31,7 @@ public class CreditStreamsTopology {
         KTable<String, CreditState> states = builder
                 .stream(List.of("credit-requested", "credit-decided"),
                         Consumed.with(Serdes.String(), eventSerde))
+                .filter((reference, event) -> event != null && event.status() != null)
                 .groupByKey(Grouped.with(Serdes.String(), eventSerde))
                 .aggregate(CreditState::empty,
                         (reference, event, state) -> state.apply(event),

@@ -8,6 +8,7 @@ import {Forbidden} from './forbidden/forbidden';
 import {authGuard} from './guards/auth-guard';
 
 export const routes: Routes = [
+  {path: '', pathMatch: 'full', redirectTo: 'accounts'},
   {path: 'accounts', component: Accounts, canActivate: [authGuard()]},
   {path: 'ebank-bot', component: BotUi, canActivate: [authGuard()]},
   {path: 'notifications', component: Notifications, canActivate: [authGuard('CLIENT')]},

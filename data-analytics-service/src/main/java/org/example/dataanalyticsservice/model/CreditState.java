@@ -10,16 +10,19 @@ public record CreditState(String reference, String status,
     }
 
     public CreditState apply(CreditEvent event) {
-        if (!"EN_ATTENTE".equals(event.status())) {          // a decision
-            if (decided()) return this;                      // already decided: ignore
+        if (isDecision(event.status())) {
+            if (decided()) return this;
             return new CreditState(event.reference(), event.status(),
                     event.requestedAt(), event.occurredAt());
         }
-        if (status != null) return this;                     // never go back to pending
+        if (status != null) return this;
         return new CreditState(event.reference(), event.status(), event.requestedAt(), null);
     }
 
     public boolean decided() {
-        return status != null && !"EN_ATTENTE".equals(status);
+        return isDecision(status);
+    }
+    private static boolean isDecision(String value) {
+        return "ACCEPTED".equals(value) || "REFUSED".equals(value);
     }
 }
