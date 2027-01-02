@@ -60,6 +60,14 @@
             {{ checked() && monthsError() ? monthsError() : 'De ' + limits.minMonths + ' à ' + limits.maxMonths + ' mois' }}
           </p>
 
+          <p class="help" aria-live="polite">
+            @if (payment(); as value) {
+              Environ <strong>{{ formatAmount(value) }}</strong> par mois, avec un taux d'exemple de {{ ratePercent }} % par an
+            } @else {
+              La mensualité estimée s'affichera ici.
+            }
+          </p>
+
           <button class="eb-btn eb-btn-main" type="submit">
             Continuer <i class="bi bi-arrow-right"></i>
           </button>
@@ -75,6 +83,10 @@
           <div>
             <dt>Durée</dt>
             <dd>{{ months() }} mois</dd>
+          </div>
+          <div>
+            <dt>Mensualité estimée</dt>
+            <dd>{{ formatAmount(payment()!) }}</dd>
           </div>
         </dl>
         @if (error()) {

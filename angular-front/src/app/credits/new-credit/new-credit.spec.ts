@@ -43,6 +43,7 @@ describe('NewCredit', () => {
     await fill('50000', '24');
     expect(page.textContent).toContain('Récapitulatif');
     expect(page.textContent).toContain('24 mois');
+    expect(page.textContent).toContain('Mensualité estimée');
     backend.expectNone(url);
 
     await click('Confirmer');
@@ -64,6 +65,19 @@ describe('NewCredit', () => {
 
     expect(page.textContent).toContain(message);
     expect(page.textContent).not.toContain('Récapitulatif');
+  });
+
+  it('estime la mensualité pendant la saisie', async () => {
+    expect(page.textContent).toContain("s'affichera ici");
+
+    for (const [id, value] of [['amount', '50000'], ['months', '24']]) {
+      const input = page.querySelector<HTMLInputElement>(`#${id}`)!;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    }
+    await fixture.whenStable();
+
+    expect(page.textContent?.replace(/\s/g, ' ')).toContain('2 193,57');
   });
 
   it('garde les valeurs quand le client veut modifier', async () => {
