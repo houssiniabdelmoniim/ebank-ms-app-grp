@@ -34,4 +34,10 @@ export class CreditList {
     inject(RibbonScene).use(() => ({ page: 'notifications', palette: 'current' }));
   }
 
+  protected select(reference: string) {
+    this.selectedReference.set(reference);
+    this.reason.set('');
+    this.error.set('');
+  }
+
 }
