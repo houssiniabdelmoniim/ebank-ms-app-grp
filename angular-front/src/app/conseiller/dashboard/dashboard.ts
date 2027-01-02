@@ -75,7 +75,6 @@ interface CreditStats {
       }
     </section>
   `,
-  standalone: true
 })
 export class Dashboard {
   protected from = signal('');
