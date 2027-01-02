@@ -421,6 +421,15 @@ La mensualité, le reste à rembourser et les intérêts sont des estimations, c
 
 Les tests des pages se lancent avec `npm test` dans `angular-front`.
 
+## 🧑‍💼 Pages du conseiller
+
+Ces deux pages sont réservées au rôle `CONSEILLER`. Un client qui les ouvre voit la page « accès refusé ».
+
+| Capture | Explication |
+|:--:|---|
+| ![Demandes](docs/screenshots/conseiller-demandes.jpg) | **Demandes de crédit** (`/conseiller/demandes`)<br>Le conseiller choisit une demande, écrit un motif, puis l'accepte ou la refuse. Sans motif, les boutons restent bloqués. Si un autre conseiller a déjà décidé, un message le dit et la liste se recharge. |
+| ![Tableau de bord](docs/screenshots/conseiller-tableau-de-bord.jpg) | **Tableau de bord** (`/conseiller/tableau-de-bord`)<br>Nombre de demandes par statut et délai moyen de décision, sur une période facultative. |
+
 ## 📊 Statistiques de crédit
 
 `data-analytics-service` consomme les topics `credit-requested` et `credit-decided`, avec la référence de la demande comme clé. Il conserve un état par référence : un événement reçu plusieurs fois n'est compté qu'une fois.
