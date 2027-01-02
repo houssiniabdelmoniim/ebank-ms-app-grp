@@ -79,3 +79,7 @@ dd {
   display: flex;
   flex-direction: column;
 }
+
+.cost {
+  grid-column: 1 / -1;
+}

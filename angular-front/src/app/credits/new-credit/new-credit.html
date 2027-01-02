@@ -102,5 +102,9 @@
       <h2>Reste à rembourser</h2>
       <app-credit-schedule [amount]="amount()!" [months]="months()!" />
     </section>
+    <section class="eb-tile cost" aria-label="Coût du crédit">
+      <h2>Coût du crédit</h2>
+      <app-credit-cost [amount]="amount()!" [months]="months()!" />
+    </section>
   }
 </div>
