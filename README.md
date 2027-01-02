@@ -185,6 +185,7 @@ Le rôle `SERVICE` est réservé aux appels entre microservices : `ebank-service
 - Un client ne voit que ses comptes. Le lien entre son `sub` et son id de client est dans `config-repo/application.properties` (`ebank.customers`).
 - L'assistant suit les mêmes droits : un conseiller dispose de tous les outils, un client seulement de ceux qui lisent ses comptes, avec un id imposé par le serveur. Sur Discord et Telegram, l'assistant ne connaît pas l'identité de la personne : il n'a donc accès à aucune donnée de la banque. Seul le parcours de crédit de Telegram agit pour un client, une fois son chat lié.
 - `config-service` répond seulement depuis la machine locale. Pour l'ouvrir, par exemple dans Docker : `CONFIG_SERVER_ADDRESS=0.0.0.0`.
+- `discovery-service` aussi, car Eureka n'a pas de mot de passe. Pour l'ouvrir : `DISCOVERY_SERVER_ADDRESS=0.0.0.0`.
 
 ### Pages d'erreur
 
