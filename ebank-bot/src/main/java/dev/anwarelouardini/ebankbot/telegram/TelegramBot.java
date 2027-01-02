@@ -2,6 +2,7 @@ package dev.anwarelouardini.ebankbot.telegram;
 
 import dev.anwarelouardini.ebankbot.agents.BankUser;
 import dev.anwarelouardini.ebankbot.agents.EbankAIAgent;
+import dev.anwarelouardini.ebankbot.credit.CreditConversation;
 import jakarta.annotation.PostConstruct;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
@@ -25,15 +26,18 @@ import org.telegram.telegrambots.updatesreceivers.DefaultBotSession;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Component
 public class TelegramBot extends TelegramLongPollingBot {
     @Value("${telegram.token}")
     private String telegramBotToken;
     private EbankAIAgent aiAgent;
+    private final CreditConversation creditConversation;
 
-    public TelegramBot(EbankAIAgent aiAgent) {
+    public TelegramBot(EbankAIAgent aiAgent, CreditConversation creditConversation) {
         this.aiAgent = aiAgent;
+        this.creditConversation = creditConversation;
     }
     @PostConstruct
     public void registerTelegramBot(){
@@ -51,6 +55,14 @@ public class TelegramBot extends TelegramLongPollingBot {
             if(!telegraRequest.hasMessage()) return;
             String messageText = telegraRequest.getMessage().getText();
             Long chatId = telegraRequest.getMessage().getChatId();
+            // La liaison, le dépôt et le suivi d'un crédit ne passent pas par le modèle d'IA
+            if (messageText != null) {
+                Optional<String> creditReply = creditConversation.reply(chatId, messageText);
+                if (creditReply.isPresent()) {
+                    sendTextMessage(chatId, creditReply.get());
+                    return;
+                }
+            }
             List<PhotoSize> photos = telegraRequest.getMessage().getPhoto();
             List<Media> mediaList = new ArrayList<>();
             String caption =null;
