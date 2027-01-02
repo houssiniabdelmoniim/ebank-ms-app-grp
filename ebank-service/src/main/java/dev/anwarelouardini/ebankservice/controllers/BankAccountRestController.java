@@ -12,8 +12,8 @@ import java.util.List;
 
 @RestController
 public class BankAccountRestController {
-    private BankAccountService bankAccountService;
-    private AccountAccess accountAccess;
+    private final BankAccountService bankAccountService;
+    private final AccountAccess accountAccess;
 
     public BankAccountRestController(BankAccountService bankAccountService, AccountAccess accountAccess) {
         this.bankAccountService = bankAccountService;

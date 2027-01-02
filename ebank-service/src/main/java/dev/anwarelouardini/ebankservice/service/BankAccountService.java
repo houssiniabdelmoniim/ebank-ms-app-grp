@@ -15,8 +15,8 @@ import java.util.UUID;
 public class BankAccountService {
     private static final List<String> TYPES = List.of("CURRENT-ACCOUNT", "SAVING-ACCOUNT");
 
-    private CustomerRestClient customerRestClient;
-    private BankAccountRepository bankAccountRepository;
+    private final CustomerRestClient customerRestClient;
+    private final BankAccountRepository bankAccountRepository;
 
     public BankAccountService(BankAccountRepository bankAccountRepository, CustomerRestClient customerRestClient) {
         this.bankAccountRepository = bankAccountRepository;

@@ -13,7 +13,7 @@ import org.springframework.ai.chat.prompt.Prompt;
 @DiscordController
 public class DiscordBot {
 
-    private EbankAIAgent ebankAIAgent;
+    private final EbankAIAgent ebankAIAgent;
 
     public DiscordBot(EbankAIAgent ebankAIAgent) {
         this.ebankAIAgent = ebankAIAgent;
