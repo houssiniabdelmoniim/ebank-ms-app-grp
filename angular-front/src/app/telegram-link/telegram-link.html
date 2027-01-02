@@ -1,0 +1,24 @@
+<div class="eb-wrap page">
+  <h1 class="eb-title">Lier mon Telegram</h1>
+  <p class="eb-soft">Une fois votre compte lié, vous pouvez déposer une demande de crédit depuis Telegram.</p>
+
+  @if (code(); as current) {
+    <div class="eb-tile eb-tile-pale eb-up">
+      <p>Dans une conversation privée avec le bot E-Bank, envoyez ce message :</p>
+      <p class="command user-select-all">/lier {{ current.code }}</p>
+      <p class="eb-soft">
+        Ce code fonctionne une seule fois, jusqu'à {{ current.expiresAt | date: 'HH:mm' }}. Ne le donnez à personne.
+      </p>
+    </div>
+  }
+  @if (expired()) {
+    <p role="alert">Le code a expiré. Demandez-en un nouveau.</p>
+  }
+  @if (failed()) {
+    <p role="alert">Impossible de créer un code. Réessayez dans un instant.</p>
+  }
+
+  <button (click)="createCode()" [disabled]="loading()" class="eb-btn eb-btn-main" type="button">
+    {{ code() ? 'Obtenir un autre code' : 'Obtenir un code' }}
+  </button>
+</div>

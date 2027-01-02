@@ -57,6 +57,18 @@
       "serviceAccountsEnabled": true
     },
     {
+      "clientId": "releves-service",
+      "name": "Appels de releves-service vers ebank-service",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "releves-service-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true
+    },
+    {
       "clientId": "ebank-bot",
       "name": "Appels du bot vers les outils MCP",
       "enabled": true,
@@ -107,6 +119,12 @@
       "username": "service-account-ebank-service",
       "enabled": true,
       "serviceAccountClientId": "ebank-service",
+      "realmRoles": ["default-roles-ebank", "SERVICE"]
+    },
+    {
+      "username": "service-account-releves-service",
+      "enabled": true,
+      "serviceAccountClientId": "releves-service",
       "realmRoles": ["default-roles-ebank", "SERVICE"]
     },
     {

@@ -1,0 +1,106 @@
+<div class="eb-wrap page">
+  @if (selectedId() === undefined) {
+    <div class="heading">
+      <h1 class="eb-title">Mes relevés</h1>
+      <button (click)="releves.reload()" [disabled]="releves.isLoading()" class="eb-btn" type="button">
+        <i class="bi bi-arrow-clockwise"></i> Actualiser
+      </button>
+    </div>
+
+    @if (releves.error()) {
+      <p class="eb-soft" role="alert">Impossible de charger vos relevés. Réessayez dans un instant.</p>
+    } @else if (releves.hasValue()) {
+      @if (releves.value().length === 0) {
+        <p class="eb-soft">Aucun relevé pour le moment. Le relevé d'un mois est disponible au début du mois suivant.</p>
+      } @else {
+        <div class="eb-tile table-responsive eb-up">
+          <table class="table align-middle">
+            <thead>
+            <tr>
+              <th>Mois</th>
+              <th>Compte</th>
+              <th class="text-end d-none d-sm-table-cell">Solde de début</th>
+              <th class="text-end">Solde de fin</th>
+              <th></th>
+            </tr>
+            </thead>
+            <tbody>
+              @for (releve of releves.value(); track releve.id) {
+                <tr>
+                  <td>{{ formatMonth(releve.month) }}</td>
+                  <td>{{ releve.accountId }} <small class="eb-soft">{{ formatType(releve.accountType) }}</small></td>
+                  <td class="text-end d-none d-sm-table-cell">{{ formatAmount(releve.openingBalance) }}</td>
+                  <td class="text-end">{{ formatAmount(releve.closingBalance) }}</td>
+                  <td class="text-end">
+                    <button (click)="selectedId.set(releve.id)" class="eb-btn" type="button"
+                            [attr.aria-label]="'Voir le relevé de ' + formatMonth(releve.month) + ' du compte ' + releve.accountId">
+                      Voir
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else {
+      <p class="eb-soft" role="status">Chargement…</p>
+    }
+  } @else {
+    <button (click)="selectedId.set(undefined)" class="eb-btn" type="button">
+      <i class="bi bi-arrow-left"></i> Mes relevés
+    </button>
+
+    @if (releve.error()) {
+      <p class="eb-soft" role="alert">Impossible de charger ce relevé. Réessayez dans un instant.</p>
+    } @else if (releve.hasValue()) {
+      @let r = releve.value();
+      <h1 class="eb-title">Relevé de {{ formatMonth(r.month) }}</h1>
+      <p class="eb-soft">{{ formatType(r.accountType) }} {{ r.accountId }}</p>
+
+      <div class="eb-tile table-responsive eb-up">
+        <table class="table">
+          <thead>
+          <tr>
+            <th>Date</th>
+            <th>Opération</th>
+            <th class="text-end">Débit</th>
+            <th class="text-end">Crédit</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <td colspan="3">Solde de début</td>
+            <td class="text-end">{{ formatAmount(r.openingBalance) }}</td>
+          </tr>
+            @for (line of r.lines; track $index) {
+              <tr>
+                <td>{{ line.operationDate | date: 'dd/MM/yyyy' }}</td>
+                <td>{{ line.label }}</td>
+                <td class="text-end">{{ line.type === 'DEBIT' ? formatAmount(line.amount) : '' }}</td>
+                <td class="text-end">{{ line.type === 'CREDIT' ? formatAmount(line.amount) : '' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td class="eb-soft" colspan="4">Aucune opération ce mois-ci.</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+          <tr>
+            <td colspan="2">Totaux</td>
+            <td class="text-end">{{ formatAmount(r.totalDebits) }}</td>
+            <td class="text-end">{{ formatAmount(r.totalCredits) }}</td>
+          </tr>
+          <tr class="total">
+            <td colspan="3">Solde de fin</td>
+            <td class="text-end">{{ formatAmount(r.closingBalance) }}</td>
+          </tr>
+          </tfoot>
+        </table>
+      </div>
+    } @else {
+      <p class="eb-soft" role="status">Chargement…</p>
+    }
+  }
+</div>

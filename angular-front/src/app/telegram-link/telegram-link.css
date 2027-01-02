@@ -1,0 +1,22 @@
+.page {
+  padding-block: 48px 72px;
+}
+
+.page .eb-title {
+  margin-bottom: 20px;
+  font-size: clamp(36px, 4.5vw, 56px);
+}
+
+.eb-tile {
+  max-width: 620px;
+  margin-bottom: 24px;
+}
+
+.eb-tile p:last-child {
+  margin-bottom: 0;
+}
+
+.command {
+  font-family: var(--bs-font-monospace);
+  font-size: 28px;
+}

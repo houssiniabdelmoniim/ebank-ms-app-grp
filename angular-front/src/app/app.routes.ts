@@ -4,6 +4,8 @@ import {BotUi} from './bot-ui/bot-ui';
 import {Notifications} from './notifications/notifications';
 import {NewCredit} from './credits/new-credit/new-credit';
 import {MyCredits} from './credits/my-credits/my-credits';
+import {Releves} from './releves/releves';
+import {TelegramLink} from './telegram-link/telegram-link';
 import {Forbidden} from './forbidden/forbidden';
 import {authGuard} from './guards/auth-guard';
 
@@ -14,5 +16,7 @@ export const routes: Routes = [
   {path: 'credits/nouvelle-demande', component: NewCredit, canActivate: [authGuard('CLIENT')]},
   {path: 'credits', component: MyCredits, canActivate: [authGuard('CLIENT')]},
   {path: 'notifications', component: Notifications, canActivate: [authGuard('CLIENT')]},
+  {path: 'releves', component: Releves, canActivate: [authGuard('CLIENT')]},
+  {path: 'lier-telegram', component: TelegramLink, canActivate: [authGuard('CLIENT')]},
   {path: 'acces-refuse', component: Forbidden}
 ];
