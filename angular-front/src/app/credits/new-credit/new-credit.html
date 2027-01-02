@@ -41,7 +41,7 @@
           <app-credit-field
             [(value)]="amount"
             [error]="checked() ? amountError() : ''"
-            [help]="'De ' + limits.minAmount + ' à ' + limits.maxAmount"
+            [help]="'De ' + (limits.minAmount | number) + ' à ' + (limits.maxAmount | number)"
             [stops]="amountStops"
             label="Montant"
             name="amount"

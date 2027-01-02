@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -26,7 +27,17 @@ const { minAmount, maxAmount, minMonths, maxMonths } = CREDIT_LIMITS;
 const START = { amount: 50000, months: 24 };
 
 @Component({
-  imports: [CreditCard, CreditCost, CreditField, CreditProgress, CreditSchedule, FormsModule, RollingAmount, RouterLink],
+  imports: [
+    CreditCard,
+    CreditCost,
+    CreditField,
+    CreditProgress,
+    CreditSchedule,
+    DecimalPipe,
+    FormsModule,
+    RollingAmount,
+    RouterLink,
+  ],
   selector: 'app-new-credit',
   styleUrl: './new-credit.css',
   templateUrl: './new-credit.html',
