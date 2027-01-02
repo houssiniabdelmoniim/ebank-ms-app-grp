@@ -104,6 +104,8 @@ cd angular-front && npm install && npm start
 | `OPENAI_TEMPERATURE` | Facultatif, `0` par défaut. Mettre `1` avec un modèle de raisonnement comme GPT-5 |
 | `CUSTOMER_MCP_URL` | Facultatif, `http://localhost:9000/mcp` par défaut |
 | `EBANK_MCP_URL` | Facultatif, `http://localhost:9001/mcp` par défaut |
+| `CREDIT_MCP_URL` | Facultatif, `http://localhost:9003/mcp` par défaut |
+| `CREDIT_SERVICE_URL` | Facultatif, `http://localhost:9003` par défaut |
 | `DISCORD_TOKEN` | Token du bot Discord |
 | `TELEGRAM_TOKEN` | Token du bot Telegram |
 
@@ -349,6 +351,36 @@ curl -H "Authorization: Bearer $TOKEN_CLIENT" http://localhost:9999/RELEVES-SERV
 ## 🔗 Liaison Telegram
 
 Dans Angular, la page `/lier-telegram` demande un code à `credit-service` et affiche la commande à envoyer au bot : `/lier <code>`. Le code sert une seule fois et expire après 5 minutes.
+
+### Demander un crédit sur Telegram
+
+| Commande | Effet |
+|---|---|
+| `/lier <code>` | Lier le chat au compte du client |
+| `/credit` | Demander le montant, puis la durée, puis afficher un récapitulatif |
+| `OUI` | Déposer la demande et donner sa référence. Seul ce mot confirme |
+| `NON` ou `/annuler` | Abandonner : rien n'est déposé |
+| `/suivi` | Voir ses demandes, leur statut et le motif de la décision |
+
+- Ce parcours est écrit dans `CreditConversation`, sans le modèle d'IA. L'assistant n'a pas accès aux outils de crédit : il ne peut pas déposer une demande à la place du client.
+- Le bot transmet le `chatId` donné par Telegram. `credit-service` en déduit le client.
+- Une demande sans réponse pendant 10 minutes est oubliée, et un redémarrage du bot efface les demandes en cours.
+
+`credit-service` doit être démarré avant `ebank-bot`. Le parcours de crédit n'utilise pas de modèle d'IA. Pour l'essayer sans clé OpenAI ni bot Discord :
+
+```bash
+export TELEGRAM_TOKEN=...
+export OPENAI_API_KEY=inutile DISCORD_TOKEN=inutile
+export SPRING_AUTOCONFIGURE_EXCLUDE=com.zgamelogic.discord.components.DiscordBot
+```
+
+| Scénario | Résultat attendu |
+|---|---|
+| Envoyer `/credit` avant `/lier` | Le bot explique comment lier le compte |
+| Répondre « ok » au récapitulatif | Rien n'est déposé, le bot redemande OUI ou NON |
+| Arrêter avant le OUI | Aucune demande dans `credit-service` |
+| Envoyer OUI deux fois | Une seule demande |
+| `/suivi` après la décision du conseiller | Nouveau statut et motif |
 
 ## 📝 Pages de demande de crédit
 
