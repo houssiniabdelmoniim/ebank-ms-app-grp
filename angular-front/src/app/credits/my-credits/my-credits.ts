@@ -6,6 +6,9 @@ import { environment } from '../../../environments/environment';
 import { formatAmount } from '../../model/account.model';
 import { CreditRequest, CreditStatus } from '../../model/credit.model';
 import { RibbonScene } from '../../services/ribbon-scene';
+import { CreditCard } from '../credit-card/credit-card';
+import { CreditProgress } from '../credit-progress/credit-progress';
+import { CREDIT_STATUS } from '../credit-status';
 
 const FILTERS: { label: string; status?: CreditStatus }[] = [
   { label: 'Toutes' },
@@ -14,21 +17,15 @@ const FILTERS: { label: string; status?: CreditStatus }[] = [
   { label: 'Refusées', status: 'REFUSED' },
 ];
 
-const STATUS = {
-  PENDING: { label: 'en attente', icon: 'bi-hourglass-split', palette: 'current' },
-  ACCEPTED: { label: 'acceptée', icon: 'bi-check-lg', palette: 'accepted' },
-  REFUSED: { label: 'refusée', icon: 'bi-x-lg', palette: 'refused' },
-} as const;
-
 @Component({
-  imports: [DatePipe, RouterLink],
+  imports: [CreditCard, CreditProgress, DatePipe, RouterLink],
   selector: 'app-my-credits',
   styleUrl: './my-credits.css',
   templateUrl: './my-credits.html',
 })
 export class MyCredits {
   protected readonly filters = FILTERS;
-  protected readonly status = STATUS;
+  protected readonly status = CREDIT_STATUS;
   protected readonly formatAmount = formatAmount;
 
   protected credits = httpResource<CreditRequest[]>(() => `${environment.gatewayUrl}/CREDIT-SERVICE/credits/me`);
@@ -48,11 +45,16 @@ export class MyCredits {
   constructor() {
     inject(RibbonScene).use(() => ({
       page: 'notifications',
-      palette: STATUS[this.selected()?.status ?? 'PENDING'].palette,
+      palette: CREDIT_STATUS[this.selected()?.status ?? 'PENDING'].palette,
     }));
   }
 
   protected select(reference: string) {
     this.selectedReference.set(reference);
+  }
+
+  protected move(step: number) {
+    const shown = this.shown();
+    this.select(shown[(this.activeRow() + step + shown.length) % shown.length].reference);
   }
 }

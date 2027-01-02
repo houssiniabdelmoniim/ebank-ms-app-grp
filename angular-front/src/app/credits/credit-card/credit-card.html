@@ -1,0 +1,20 @@
+<div class="card-body" [appTilt]="restAngles" [class.refused]="status() === 'REFUSED'">
+  <app-silk
+    [palette]="look[status() ?? 'PENDING'].palette"
+    [ground]="status() === 'REFUSED' ? '#EEF0FA' : '#1420D8'"
+    [shape]="silkShape"
+    [wide]="0.75"
+  />
+  <div class="text">
+    <div class="line">
+      <span>{{ name() }}</span>
+      @if (status(); as value) {
+        <i class="seal bi" [class]="look[value].icon" aria-hidden="true"></i>
+      }
+    </div>
+    <div>
+      <app-rolling-amount class="amount" [amount]="amount()" />
+      <span>Sur {{ months() }} mois</span>
+    </div>
+  </div>
+</div>

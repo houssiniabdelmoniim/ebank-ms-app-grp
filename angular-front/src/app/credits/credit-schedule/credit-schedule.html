@@ -1,0 +1,16 @@
+<p class="eb-soft" aria-live="polite">
+  Au début de l'année {{ active() + 1 }}
+  <strong>{{ formatAmount(years()[active()]) }}</strong>
+</p>
+<div class="bars">
+  @for (remaining of years(); track $index) {
+    <button
+      (click)="active.set($index)"
+      [attr.aria-label]="'Année ' + ($index + 1) + ', reste ' + formatAmount(remaining)"
+      [attr.aria-pressed]="$index === active()"
+      type="button"
+    >
+      <span [style.height.%]="(remaining / amount()) * 100" [style.animation-delay.ms]="$index * 60"></span>
+    </button>
+  }
+</div>

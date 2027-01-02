@@ -1,0 +1,25 @@
+<div class="line">
+  <label [for]="name()">{{ label() }}</label>
+  <input
+    [(ngModel)]="value"
+    [ngModelOptions]="{ standalone: true }"
+    [attr.aria-invalid]="!!error()"
+    [attr.aria-describedby]="name() + '-help'"
+    [id]="name()"
+    type="number"
+    step="any"
+    inputmode="decimal"
+  />
+</div>
+<input
+  #slider
+  (input)="slide(slider.value)"
+  [attr.aria-label]="label() + ', curseur'"
+  [attr.aria-valuetext]="value()"
+  [max]="stops().length - 1"
+  [value]="position()"
+  [style.--filled]="filled()"
+  type="range"
+  min="0"
+/>
+<p [class.invalid]="error()" [id]="name() + '-help'" class="help">{{ error() || help() }}</p>

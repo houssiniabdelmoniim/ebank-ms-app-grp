@@ -370,14 +370,15 @@ Ces deux pages sont réservées au rôle `CLIENT` et appellent `credit-service` 
 
 | Capture | Explication |
 |:--:|---|
-| ![Récapitulatif](docs/screenshots/credit-confirmation.jpg) | **Confirmation** (`/credits/nouvelle-demande`)<br>Le client saisit le montant et la durée, puis vérifie le récapitulatif. Rien n'est envoyé avant le clic sur « Confirmer la demande ». |
-| ![Référence](docs/screenshots/credit-reference.jpg) | **Référence**<br>La demande est enregistrée et sa référence s'affiche. |
-| ![Statut](docs/screenshots/credit-statut.jpg) | **Statut d'une demande** (`/credits`)<br>La page montre le statut de la demande choisie, le motif du conseiller, le montant, la durée, le canal et les dates. |
-| ![Liste](docs/screenshots/credit-liste.jpg) | **Mes demandes**<br>Le client voit toutes ses demandes, du site et de Telegram, et les filtre par statut. |
+| ![Simulateur](docs/screenshots/credit-simulateur.jpg) | **Simulateur** (`/credits/nouvelle-demande`)<br>Le client choisit le montant et la durée avec les curseurs ou au clavier. La carte, la mensualité estimée et les graphiques changent en direct. |
+| ![Récapitulatif](docs/screenshots/credit-confirmation.jpg) | **Confirmation**<br>Le client vérifie le récapitulatif. Rien n'est envoyé avant le clic sur « Confirmer la demande ». |
+| ![Référence](docs/screenshots/credit-reference.jpg) | **Référence**<br>La demande est enregistrée. Sa référence s'affiche sur la carte, avec les étapes qui suivent. |
+| ![Statut](docs/screenshots/credit-statut.jpg) | **Statut d'une demande** (`/credits`)<br>La carte et le ruban prennent la couleur du statut. Les flèches passent d'une demande à l'autre. |
+| ![Liste](docs/screenshots/credit-liste.jpg) | **Mes demandes**<br>Le client voit toutes ses demandes, du site et de Telegram, et les filtre par statut. Le suivi montre le canal, les dates et la décision de la demande choisie. |
 
 Le formulaire vérifie les mêmes limites que `credit-service`, qui les contrôle toujours de son côté. Si la réponse du service n'arrive pas, la page conseille de regarder la liste avant de recommencer, pour ne pas déposer la demande deux fois.
 
-La mensualité affichée est une estimation, calculée dans la page avec un taux d'exemple de 5 % par an. Elle n'est pas envoyée à `credit-service`.
+La mensualité, le reste à rembourser et les intérêts sont des estimations, calculées dans la page avec un taux d'exemple de 5 % par an. Elles ne sont pas envoyées à `credit-service`.
 
 Les tests des pages se lancent avec `npm test` dans `angular-front`.
 

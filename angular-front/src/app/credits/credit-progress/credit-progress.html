@@ -1,0 +1,22 @@
+<ol [class]="credit().status.toLowerCase()">
+  <li class="reached">
+    <i class="point bi bi-send" aria-hidden="true"></i>
+    <strong>Demande déposée</strong>
+    <span class="eb-soft">
+      Depuis {{ credit().channel === 'TELEGRAM' ? 'Telegram' : 'le site' }}<br />
+      {{ credit().requestedAt | date: "dd/MM/yyyy 'à' HH:mm" }}
+    </span>
+  </li>
+  <li [class.reached]="credit().decidedAt">
+    <i class="point bi bi-person-check" aria-hidden="true"></i>
+    <strong>Étude par un conseiller</strong>
+    <span class="eb-soft">{{ credit().decidedAt ? 'Terminée' : 'En cours' }}</span>
+  </li>
+  <li>
+    <i class="point bi" [class]="look[credit().status].icon" aria-hidden="true"></i>
+    <strong>{{ credit().decidedAt ? 'Demande ' + look[credit().status].label : 'Décision' }}</strong>
+    <span class="eb-soft">
+      {{ credit().decidedAt ? (credit().decidedAt | date: "dd/MM/yyyy 'à' HH:mm") : 'Vous recevrez une notification' }}
+    </span>
+  </li>
+</ol>

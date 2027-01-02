@@ -26,26 +26,21 @@
       }
     </div>
     @if (selected(); as credit) {
-      <div class="eb-tile details">
-        <h2>{{ formatAmount(credit.amount) }}</h2>
-        <dl>
-          <div>
-            <dt>Durée</dt>
-            <dd>{{ credit.durationMonths }} mois</dd>
-          </div>
-          <div>
-            <dt>Déposée depuis</dt>
-            <dd>{{ credit.channel === 'TELEGRAM' ? 'Telegram' : 'le site' }}</dd>
-          </div>
-          <div>
-            <dt>Déposée le</dt>
-            <dd>{{ credit.requestedAt | date: "dd/MM/yyyy 'à' HH:mm" }}</dd>
-          </div>
-          <div>
-            <dt>Décision</dt>
-            <dd>{{ credit.decidedAt ? (credit.decidedAt | date: "dd/MM/yyyy 'à' HH:mm") : 'En attente' }}</dd>
-          </div>
-        </dl>
+      <div>
+        <app-credit-card
+          [name]="credit.reference"
+          [amount]="credit.amount"
+          [months]="credit.durationMonths"
+          [status]="credit.status"
+        />
+        <div class="eb-steps">
+          <button (click)="move(-1)" class="eb-step" type="button" aria-label="Demande précédente">
+            <i class="bi bi-chevron-left"></i>
+          </button>
+          <button (click)="move(1)" class="eb-step" type="button" aria-label="Demande suivante">
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
       </div>
     }
   </section>
@@ -100,5 +95,12 @@
         </div>
       }
     </section>
+
+    @if (selected(); as credit) {
+      <section class="eb-tile eb-tile-pale" aria-label="Suivi de la demande">
+        <h2>Suivi de {{ credit.reference }}</h2>
+        <app-credit-progress [credit]="credit" />
+      </section>
+    }
   </div>
 }

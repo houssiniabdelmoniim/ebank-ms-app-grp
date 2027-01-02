@@ -50,7 +50,21 @@ describe('MyCredits', () => {
     await fixture.whenStable();
 
     expect(page.querySelector('.eb-hero')?.textContent).toContain('Revenus insuffisants');
-    expect(page.querySelector('.details')?.textContent).toContain('Telegram');
+    expect(page.querySelector('app-credit-card')?.textContent).toContain('CR-2');
+    expect(page.querySelector('app-credit-progress')?.textContent).toContain('Telegram');
+  });
+
+  it('passe à la demande suivante, puis revient à la première', async () => {
+    await answer([pending, refused]);
+    const next = page.querySelector<HTMLButtonElement>('[aria-label="Demande suivante"]')!;
+
+    next.click();
+    await fixture.whenStable();
+    expect(page.querySelector('.reference')?.textContent).toContain('CR-2');
+
+    next.click();
+    await fixture.whenStable();
+    expect(page.querySelector('.reference')?.textContent).toContain('CR-1');
   });
 
   it('filtre par statut', async () => {

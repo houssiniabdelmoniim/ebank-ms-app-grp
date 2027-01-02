@@ -1,0 +1,59 @@
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+}
+
+p {
+  margin: 14px 0 0;
+}
+
+strong {
+  display: block;
+  color: var(--eb-ink);
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.bars {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  min-height: 210px;
+}
+
+button {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  min-width: 0;
+  max-width: 90px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+span {
+  width: 100%;
+  min-height: 6px;
+  border-radius: 8px 8px 4px 4px;
+  background: #c9ceff;
+  transform-origin: bottom;
+  transition: height 0.7s var(--eb-out), background-color 0.25s;
+  animation: grow 0.9s var(--eb-out) backwards;
+}
+
+button:hover span {
+  background: #8f9aff;
+}
+
+button[aria-pressed='true'] span {
+  background: var(--eb-blue);
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}

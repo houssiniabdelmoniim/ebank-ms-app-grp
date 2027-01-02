@@ -3,9 +3,13 @@
     @switch (step()) {
       @case ('form') {
         <h1 class="eb-title eb-up">Demandez votre crédit</h1>
-        <p class="intro eb-soft eb-up eb-late">
-          Indiquez le montant et la durée. Un conseiller étudie ensuite votre demande.
-        </p>
+        @if (payment(); as value) {
+          <p class="intro">Mensualité estimée</p>
+          <app-rolling-amount class="payment" [amount]="value" />
+          <p class="eb-soft">Taux d'exemple de {{ ratePercent }} % par an</p>
+        } @else {
+          <p class="intro eb-soft">La mensualité estimée s'affichera ici.</p>
+        }
       }
       @case ('review') {
         <h1 class="eb-title eb-up">Vérifiez votre demande</h1>
@@ -20,53 +24,36 @@
     }
   </div>
 
-  <div class="eb-tile panel">
+  <app-credit-card
+    [name]="sent()?.reference ?? 'Votre projet'"
+    [amount]="amount() ?? 0"
+    [months]="months() ?? 0"
+    [status]="step() === 'done' ? 'PENDING' : undefined"
+  />
+</section>
+
+<div class="eb-wrap eb-bento">
+  <section class="eb-tile" aria-label="Votre demande">
     @switch (step()) {
       @case ('form') {
+        <h2>Votre projet</h2>
         <form (ngSubmit)="review()" novalidate>
-          <label for="amount">Montant</label>
-          <input
-            [(ngModel)]="amount"
-            [attr.aria-invalid]="checked() && !!amountError()"
-            [min]="limits.minAmount"
-            [max]="limits.maxAmount"
-            id="amount"
+          <app-credit-field
+            [(value)]="amount"
+            [error]="checked() ? amountError() : ''"
+            [help]="'De ' + formatAmount(limits.minAmount) + ' à ' + formatAmount(limits.maxAmount)"
+            [stops]="amountStops"
+            label="Montant"
             name="amount"
-            type="number"
-            step="0.01"
-            inputmode="decimal"
-            placeholder="50000"
-            aria-describedby="amount-help"
           />
-          <p [class.invalid]="checked() && amountError()" class="help" id="amount-help">
-            {{ checked() && amountError() ? amountError() : 'De ' + limits.minAmount + ' à ' + limits.maxAmount }}
-          </p>
-
-          <label for="months">Durée en mois</label>
-          <input
-            [(ngModel)]="months"
-            [attr.aria-invalid]="checked() && !!monthsError()"
-            [min]="limits.minMonths"
-            [max]="limits.maxMonths"
-            id="months"
+          <app-credit-field
+            [(value)]="months"
+            [error]="checked() ? monthsError() : ''"
+            [help]="'De ' + limits.minMonths + ' à ' + limits.maxMonths + ' mois'"
+            [stops]="monthStops"
+            label="Durée"
             name="months"
-            type="number"
-            step="1"
-            inputmode="numeric"
-            placeholder="24"
-            aria-describedby="months-help"
           />
-          <p [class.invalid]="checked() && monthsError()" class="help" id="months-help">
-            {{ checked() && monthsError() ? monthsError() : 'De ' + limits.minMonths + ' à ' + limits.maxMonths + ' mois' }}
-          </p>
-
-          <p class="help" aria-live="polite">
-            @if (payment(); as value) {
-              Environ <strong>{{ formatAmount(value) }}</strong> par mois, avec un taux d'exemple de {{ ratePercent }} % par an
-            } @else {
-              La mensualité estimée s'affichera ici.
-            }
-          </p>
 
           <button class="eb-btn eb-btn-main" type="submit">
             Continuer <i class="bi bi-arrow-right"></i>
@@ -101,12 +88,28 @@
       }
       @case ('done') {
         <h2>Votre référence</h2>
-        <p class="reference">{{ reference() }}</p>
+        <p class="reference">{{ sent()?.reference }}</p>
         <div class="actions">
           <a class="eb-btn eb-btn-main" routerLink="/credits">Voir mes demandes</a>
           <button (click)="restart()" class="eb-btn" type="button">Nouvelle demande</button>
         </div>
       }
     }
-  </div>
-</section>
+  </section>
+
+  @if (sent(); as credit) {
+    <section class="eb-tile eb-tile-pale" aria-label="Suivi de la demande">
+      <h2>La suite</h2>
+      <app-credit-progress [credit]="credit" />
+    </section>
+  } @else if (payment()) {
+    <section class="eb-tile eb-tile-pale schedule" aria-label="Reste à rembourser">
+      <h2>Reste à rembourser</h2>
+      <app-credit-schedule [amount]="amount()!" [months]="months()!" />
+    </section>
+    <section class="eb-tile cost" aria-label="Coût du crédit">
+      <h2>Coût du crédit</h2>
+      <app-credit-cost [amount]="amount()!" [months]="months()!" />
+    </section>
+  }
+</div>

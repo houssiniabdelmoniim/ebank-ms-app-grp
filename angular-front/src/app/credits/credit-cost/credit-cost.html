@@ -1,0 +1,17 @@
+<div class="bar" aria-hidden="true">
+  <span class="borrowed" [style.width.%]="share()"></span>
+</div>
+<dl>
+  <div>
+    <dt class="borrowed-key">Montant demandé</dt>
+    <dd>{{ formatAmount(amount()) }}</dd>
+  </div>
+  <div>
+    <dt class="interest-key">Intérêts estimés</dt>
+    <dd>{{ formatAmount(total() - amount()) }}</dd>
+  </div>
+  <div>
+    <dt>Total à rembourser</dt>
+    <dd>{{ formatAmount(total()) }}</dd>
+  </div>
+</dl>
