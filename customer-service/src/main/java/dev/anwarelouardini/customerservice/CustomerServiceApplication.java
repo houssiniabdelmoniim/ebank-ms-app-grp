@@ -1,7 +1,6 @@
 package dev.anwarelouardini.customerservice;
 
 import dev.anwarelouardini.customerservice.entities.Customer;
-import dev.anwarelouardini.customerservice.repository.CustomerRepository;
 import dev.anwarelouardini.customerservice.service.CustomerService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;

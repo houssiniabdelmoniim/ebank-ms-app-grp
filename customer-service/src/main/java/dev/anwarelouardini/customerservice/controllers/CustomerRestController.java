@@ -8,7 +8,7 @@ import java.util.List;
 
 @RestController
 public class CustomerRestController {
-    private CustomerService customerService;
+    private final CustomerService customerService;
 
     public CustomerRestController(CustomerService customerService) {
         this.customerService = customerService;
