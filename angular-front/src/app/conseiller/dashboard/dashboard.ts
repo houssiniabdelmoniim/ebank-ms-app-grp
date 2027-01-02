@@ -22,4 +22,28 @@ interface CreditStats {
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
     .stats strong { display: block; font-size: 44px; font-weight: 400; }
   `,
+  template: `
+    <section class="eb-wrap page">
+      <h1 class="eb-title">Tableau de bord</h1>
+      <div class="filters">
+        <label>Du <input [(ngModel)]="from" type="date" /></label>
+        <label>Au <input [(ngModel)]="to" type="date" /></label>
+        <button (click)="stats.reload()" class="eb-btn" type="button">Actualiser</button>
+      </div>
+      @if (stats.error()) {
+        <p role="alert">Impossible de charger les statistiques. Vérifiez les dates ou réessayez.</p>
+      } @else if (stats.hasValue()) {
+        <div class="stats">
+          <div class="eb-tile"><strong>{{ stats.value().pending }}</strong> En attente</div>
+          <div class="eb-tile"><strong>{{ stats.value().accepted }}</strong> Acceptées</div>
+          <div class="eb-tile"><strong>{{ stats.value().refused }}</strong> Refusées</div>
+          <div class="eb-tile">
+            <strong>{{ stats.value().averageDelayHours | number: '1.0-1' }} h</strong> Délai moyen
+          </div>
+        </div>
+      } @else {
+        <p class="eb-soft">Chargement…</p>
+      }
+    </section>
+  `,
 })
