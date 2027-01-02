@@ -13,6 +13,9 @@ import java.util.stream.Stream;
 public class BankTools {
     private static final Set<String> CUSTOMER_TOOLS = Set.of("listerComptesDuClient", "calculerSoldeTotal");
 
+    // Réservés à CreditConversation : le modèle ne doit pas pouvoir déposer un crédit sans le OUI du client
+    private static final Set<String> CREDIT_TOOLS = Set.of("deposerDemandeCredit", "suivreDemandesCredit");
+
     private final ToolCallbackProvider tools;
 
     public BankTools(ToolCallbackProvider tools) {
@@ -20,7 +23,11 @@ public class BankTools {
     }
 
     public List<ToolCallback> forUser(BankUser user) {
-        if (user.advisor()) return List.of(tools.getToolCallbacks());
+        if (user.advisor()) {
+            return Stream.of(tools.getToolCallbacks())
+                    .filter(tool -> !CREDIT_TOOLS.contains(tool.getToolDefinition().name()))
+                    .toList();
+        }
         if (user.customerId() == null) return List.of();
         return Stream.of(tools.getToolCallbacks())
                 .filter(tool -> CUSTOMER_TOOLS.contains(tool.getToolDefinition().name()))
