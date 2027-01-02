@@ -1,0 +1,104 @@
+@if (credits.error()) {
+  <div class="eb-wrap message" role="alert">
+    <h1 class="eb-title">Demandes indisponibles</h1>
+    <p class="eb-soft">Impossible de charger vos demandes. Réessayez dans un instant.</p>
+    <button (click)="credits.reload()" class="eb-btn eb-btn-main" type="button">Réessayer</button>
+  </div>
+} @else if (!credits.hasValue()) {
+  <p class="eb-wrap message eb-soft" role="status">Chargement de vos demandes…</p>
+} @else if (!all().length) {
+  <div class="eb-wrap message">
+    <h1 class="eb-title">Aucune demande pour le moment</h1>
+    <p class="eb-soft">Vos demandes de crédit apparaîtront ici avec leur statut.</p>
+    <a class="eb-btn eb-btn-main" routerLink="/credits/nouvelle-demande">Faire une demande</a>
+  </div>
+} @else {
+  <section class="eb-wrap eb-hero" aria-label="Demande sélectionnée">
+    <div aria-live="polite">
+      @if (selected(); as credit) {
+        <h1 class="eb-title eb-up">Votre demande est {{ status[credit.status].label }}</h1>
+        <p class="reference eb-up eb-late">Demande {{ credit.reference }}</p>
+        <p class="eb-soft eb-up eb-late">
+          {{ credit.reason ? 'Motif : ' + credit.reason : 'Un conseiller va étudier votre demande.' }}
+        </p>
+      } @else {
+        <h1 class="eb-title">Aucune demande dans ce filtre</h1>
+      }
+    </div>
+    @if (selected(); as credit) {
+      <div class="eb-tile details">
+        <h2>{{ formatAmount(credit.amount) }}</h2>
+        <dl>
+          <div>
+            <dt>Durée</dt>
+            <dd>{{ credit.durationMonths }} mois</dd>
+          </div>
+          <div>
+            <dt>Déposée depuis</dt>
+            <dd>{{ credit.channel === 'TELEGRAM' ? 'Telegram' : 'le site' }}</dd>
+          </div>
+          <div>
+            <dt>Déposée le</dt>
+            <dd>{{ credit.requestedAt | date: "dd/MM/yyyy 'à' HH:mm" }}</dd>
+          </div>
+          <div>
+            <dt>Décision</dt>
+            <dd>{{ credit.decidedAt ? (credit.decidedAt | date: "dd/MM/yyyy 'à' HH:mm") : 'En attente' }}</dd>
+          </div>
+        </dl>
+      </div>
+    }
+  </section>
+
+  <div class="eb-wrap eb-bento">
+    <section class="eb-tile" aria-label="Liste des demandes">
+      <div class="heading">
+        <h2>Vos demandes</h2>
+        <div class="actions">
+          <button (click)="credits.reload()" [disabled]="credits.isLoading()" class="eb-btn" type="button">
+            <i class="bi bi-arrow-clockwise"></i> Actualiser
+          </button>
+          <a class="eb-btn eb-btn-main" routerLink="/credits/nouvelle-demande">Nouvelle demande</a>
+        </div>
+      </div>
+      <div
+        class="eb-tabs"
+        role="group"
+        aria-label="Filtrer les demandes"
+        [style.--count]="filters.length"
+        [style.--active]="filter()"
+      >
+        @for (item of filters; track item.label) {
+          <button (click)="filter.set($index)" [attr.aria-pressed]="$index === filter()" type="button">
+            {{ item.label }}
+          </button>
+        }
+      </div>
+      @if (shown().length) {
+        <div class="eb-rows" [style.--active]="activeRow()">
+          @for (row of shown(); track row.reference) {
+            <button
+              (click)="select(row.reference)"
+              [attr.aria-pressed]="$index === activeRow()"
+              [class]="row.status.toLowerCase()"
+              class="eb-row"
+              type="button"
+            >
+              <i class="seal bi" [class]="status[row.status].icon"></i>
+              <span>
+                <strong>
+                  {{ row.reference }}, <span class="word">{{ status[row.status].label }}</span>
+                </strong>
+                <small class="eb-soft">{{ row.requestedAt | date: "dd/MM/yyyy 'à' HH:mm" }}</small>
+              </span>
+              <span class="amount">
+                {{ formatAmount(row.amount) }}
+                <small class="eb-soft">{{ row.durationMonths }} mois</small>
+              </span>
+            </button>
+          }
+        </div>
+      }
+    </section>
+  </div>
+}

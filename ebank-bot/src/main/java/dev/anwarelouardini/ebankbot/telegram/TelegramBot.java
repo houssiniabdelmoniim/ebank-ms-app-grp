@@ -1,5 +1,6 @@
 package dev.anwarelouardini.ebankbot.telegram;
 
+import dev.anwarelouardini.ebankbot.agents.BankUser;
 import dev.anwarelouardini.ebankbot.agents.EbankAIAgent;
 import jakarta.annotation.PostConstruct;
 import org.springframework.ai.chat.messages.UserMessage;
@@ -79,7 +80,7 @@ public class TelegramBot extends TelegramLongPollingBot {
                     .media(mediaList)
                     .build();
             sendTypingQuestion(chatId);
-            String answer = aiAgent.chat(new Prompt(userMessage), "telegram:" + chatId);
+            String answer = aiAgent.chat(new Prompt(userMessage), BankUser.unknown("telegram:" + chatId));
             sendTextMessage(chatId, answer);
         } catch (Exception e) {
             throw new RuntimeException(e);

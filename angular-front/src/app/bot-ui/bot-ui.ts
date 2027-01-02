@@ -1,12 +1,14 @@
 import { afterRenderEffect, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Location } from '@angular/common';
 import { HttpClient, HttpDownloadProgressEvent, HttpEvent, HttpEventType } from '@angular/common/http';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { MarkdownComponent } from 'ngx-markdown';
 import { environment } from '../../environments/environment';
 import { Account, accountLabel, formatAmount, isSaving, shortId } from '../model/account.model';
 import { AccountStore } from '../services/account-store';
+import { AuthService } from '../services/auth';
 import { RibbonScene } from '../services/ribbon-scene';
 import { QuestionForm } from './question-form/question-form';
 
@@ -15,7 +17,8 @@ interface Message {
   mine: boolean;
 }
 
-const EXAMPLES = [
+const CUSTOMER_EXAMPLES = ['Quels sont mes comptes ?', 'Quel est mon solde total ?', 'Quel compte a le solde le plus élevé ?'];
+const ADVISOR_EXAMPLES = [
   'Quels sont les comptes du client 1 ?',
   'Quel est le solde total du client 2 ?',
   'Quel compte a le solde le plus élevé ?',
@@ -29,7 +32,8 @@ const NO_ANSWER = "L'assistant ne répond pas. Réessayez dans un instant.";
   templateUrl: './bot-ui.html',
 })
 export class BotUi {
-  protected readonly examples = EXAMPLES;
+  protected readonly advisor = inject(AuthService).hasRole('CONSEILLER');
+  protected readonly examples = this.advisor ? ADVISOR_EXAMPLES : CUSTOMER_EXAMPLES;
   protected readonly accountLabel = accountLabel;
   protected readonly formatAmount = formatAmount;
   protected readonly isSaving = isSaving;
@@ -59,10 +63,11 @@ export class BotUi {
       feed.scrollTop = feed.scrollHeight;
     });
 
-    const question = inject(ActivatedRoute).snapshot.queryParamMap.get('question');
+    // La question passe par l'historique : un lien piégé ne peut pas en envoyer une
+    const question = (inject(Location).getState() as { question?: string } | null)?.question;
     if (question) {
       this.ask(question);
-      this.router.navigate([], { queryParams: {}, replaceUrl: true });
+      this.router.navigate([], { replaceUrl: true });
     }
   }
 

@@ -27,29 +27,29 @@ class EbankAIAgentTests {
             sentPrompts.add(prompt);
             return new ChatResponse(List.of(new Generation(new AssistantMessage("Réponse"))));
         };
-        agent = new EbankAIAgent(ChatClient.builder(chatModel), ToolCallbackProvider.from(List.of()),
+        agent = new EbankAIAgent(ChatClient.builder(chatModel), new BankTools(ToolCallbackProvider.from(List.of())),
                 MessageWindowChatMemory.builder().build(), new ClassPathResource("prompts/system.md"));
     }
 
     @Test
     void envoieLesReglesDuPrompt() {
-        agent.chat(new Prompt("Bonjour"), "web:client1");
+        agent.chat(new Prompt("Bonjour"), BankUser.unknown("web:client1"));
 
         assertThat(sentPrompts.getFirst().getSystemMessage().getText()).contains("Appelle donc un outil avant de répondre");
     }
 
     @Test
     void gardeLaMemoireDUneConversation() {
-        agent.chat(new Prompt("Je parle de Ahmed"), "web:client1");
-        agent.chat(new Prompt("Quel est son solde ?"), "web:client1");
+        agent.chat(new Prompt("Je parle de Ahmed"), BankUser.unknown("web:client1"));
+        agent.chat(new Prompt("Quel est son solde ?"), BankUser.unknown("web:client1"));
 
         assertThat(sentPrompts.getLast().getContents()).contains("Je parle de Ahmed");
     }
 
     @Test
     void neMelangePasLesConversations() {
-        agent.chat(new Prompt("Je parle de Ahmed"), "web:client1");
-        agent.chat(new Prompt("Quel est son solde ?"), "telegram:42");
+        agent.chat(new Prompt("Je parle de Ahmed"), BankUser.unknown("web:client1"));
+        agent.chat(new Prompt("Quel est son solde ?"), BankUser.unknown("telegram:42"));
 
         assertThat(sentPrompts.getLast().getContents()).doesNotContain("Je parle de Ahmed");
     }
