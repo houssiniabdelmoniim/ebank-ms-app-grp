@@ -176,6 +176,7 @@ Ces comptes sont fictifs et réservés à la démonstration locale.
 | GET `/notifications/me` | oui | non | non |
 | GET `/releves/me` et `/releves/me/{id}` | oui | non | non |
 | POST `/releves/jobs` | non | oui | non |
+| GET `/analytics/credits` | non | oui | non |
 | GET `/chat` et `/chatStream` | oui | oui | non |
 | `/mcp` | non | non | oui |
 
