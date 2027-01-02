@@ -11,6 +11,7 @@ interface CreditStats {
   refused: number;
   averageDelayHours: number;
 }
+// @ts-ignore
 @Component({
   imports: [DecimalPipe, FormsModule],
   selector: 'app-dashboard',
