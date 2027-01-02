@@ -40,4 +40,13 @@ export class CreditList {
     this.error.set('');
   }
 
+  protected decide(status: 'ACCEPTED' | 'REFUSED') {
+    const credit = this.selected();
+    const reason = this.reason().trim();
+    if (!credit || !reason || this.sending()) return;
+    this.sending.set(true);
+    this.error.set('');
+
+  }
+
 }
