@@ -24,41 +24,22 @@
     @switch (step()) {
       @case ('form') {
         <form (ngSubmit)="review()" novalidate>
-          <label for="amount">Montant</label>
-          <input
-            [(ngModel)]="amount"
-            [attr.aria-invalid]="checked() && !!amountError()"
-            [min]="limits.minAmount"
-            [max]="limits.maxAmount"
-            id="amount"
+          <app-credit-field
+            [(value)]="amount"
+            [error]="checked() ? amountError() : ''"
+            [help]="'De ' + limits.minAmount + ' à ' + limits.maxAmount"
+            [stops]="amountStops"
+            label="Montant"
             name="amount"
-            type="number"
-            step="0.01"
-            inputmode="decimal"
-            placeholder="50000"
-            aria-describedby="amount-help"
           />
-          <p [class.invalid]="checked() && amountError()" class="help" id="amount-help">
-            {{ checked() && amountError() ? amountError() : 'De ' + limits.minAmount + ' à ' + limits.maxAmount }}
-          </p>
-
-          <label for="months">Durée en mois</label>
-          <input
-            [(ngModel)]="months"
-            [attr.aria-invalid]="checked() && !!monthsError()"
-            [min]="limits.minMonths"
-            [max]="limits.maxMonths"
-            id="months"
+          <app-credit-field
+            [(value)]="months"
+            [error]="checked() ? monthsError() : ''"
+            [help]="'De ' + limits.minMonths + ' à ' + limits.maxMonths + ' mois'"
+            [stops]="monthStops"
+            label="Durée en mois"
             name="months"
-            type="number"
-            step="1"
-            inputmode="numeric"
-            placeholder="24"
-            aria-describedby="months-help"
           />
-          <p [class.invalid]="checked() && monthsError()" class="help" id="months-help">
-            {{ checked() && monthsError() ? monthsError() : 'De ' + limits.minMonths + ' à ' + limits.maxMonths + ' mois' }}
-          </p>
 
           <p class="help" aria-live="polite">
             @if (payment(); as value) {

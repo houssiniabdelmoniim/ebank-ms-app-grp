@@ -4,13 +4,21 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { formatAmount } from '../../model/account.model';
-import { CREDIT_LIMITS, CreditRequest, EXAMPLE_YEARLY_RATE, monthlyPayment } from '../../model/credit.model';
+import {
+  AMOUNT_STOPS,
+  CREDIT_LIMITS,
+  CreditRequest,
+  EXAMPLE_YEARLY_RATE,
+  MONTH_STOPS,
+  monthlyPayment,
+} from '../../model/credit.model';
 import { RibbonScene } from '../../services/ribbon-scene';
+import { CreditField } from '../credit-field/credit-field';
 
 const { minAmount, maxAmount, minMonths, maxMonths } = CREDIT_LIMITS;
 
 @Component({
-  imports: [FormsModule, RouterLink],
+  imports: [CreditField, FormsModule, RouterLink],
   selector: 'app-new-credit',
   styleUrl: './new-credit.css',
   templateUrl: './new-credit.html',
@@ -19,6 +27,8 @@ export class NewCredit {
   private http = inject(HttpClient);
 
   protected readonly limits = CREDIT_LIMITS;
+  protected readonly amountStops = AMOUNT_STOPS;
+  protected readonly monthStops = MONTH_STOPS;
   protected readonly formatAmount = formatAmount;
   protected readonly ratePercent = EXAMPLE_YEARLY_RATE * 100;
 
