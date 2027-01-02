@@ -73,6 +73,11 @@ a.eb-btn {
   background: var(--eb-tint);
   color: var(--eb-blue);
   font-size: 20px;
+  transition: transform 0.35s var(--eb-spring);
+}
+
+.eb-row:hover .seal {
+  transform: scale(1.12) rotate(-8deg);
 }
 
 .word {
