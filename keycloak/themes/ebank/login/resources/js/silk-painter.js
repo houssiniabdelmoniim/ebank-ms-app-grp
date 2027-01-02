@@ -59,7 +59,7 @@ var WIDTH_STEPS = 40;
 var UNIFORMS = ["size", "pull", "shape", "time", "flow", "layer", "open", "wide", "tint"];
 var SilkPainter = class {
   canvas = document.createElement("canvas");
-  gl = this.canvas.getContext("webgl", { antialias: true, preserveDrawingBuffer: true });
+  gl = this.canvas.getContext("webgl", { antialias: true });
   uniforms = {};
   constructor() {
     if (this.gl) this.prepare(this.gl);
@@ -78,13 +78,11 @@ var SilkPainter = class {
     }
     if (!this.gl || !this.ready) return;
     this.draw(this.gl, width, height, options);
-    context.drawImage(this.canvas, 0, 0);
+    context.drawImage(this.canvas, 0, this.canvas.height - height, width, height, 0, 0, width, height);
   }
   draw(gl, width, height, options) {
-    if (this.canvas.width !== width || this.canvas.height !== height) {
-      this.canvas.width = width;
-      this.canvas.height = height;
-    }
+    if (this.canvas.width < width) this.canvas.width = width;
+    if (this.canvas.height < height) this.canvas.height = height;
     gl.viewport(0, 0, width, height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);

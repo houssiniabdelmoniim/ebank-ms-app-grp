@@ -19,7 +19,7 @@ const UNIFORMS = ['size', 'pull', 'shape', 'time', 'flow', 'layer', 'open', 'wid
 
 export class SilkPainter {
   private canvas = document.createElement('canvas');
-  private gl = this.canvas.getContext('webgl', { antialias: true, preserveDrawingBuffer: true });
+  private gl = this.canvas.getContext('webgl', { antialias: true });
   private uniforms: Record<string, WebGLUniformLocation | null> = {};
 
   constructor() {
@@ -42,14 +42,13 @@ export class SilkPainter {
     }
     if (!this.gl || !this.ready) return;
     this.draw(this.gl, width, height, options);
-    context.drawImage(this.canvas, 0, 0);
+    context.drawImage(this.canvas, 0, this.canvas.height - height, width, height, 0, 0, width, height);
   }
 
   private draw(gl: WebGLRenderingContext, width: number, height: number, options: SilkOptions) {
-    if (this.canvas.width !== width || this.canvas.height !== height) {
-      this.canvas.width = width;
-      this.canvas.height = height;
-    }
+    // Le ruban et la carte partagent ce canvas : le redimensionner à chaque image ferait saccader l'animation
+    if (this.canvas.width < width) this.canvas.width = width;
+    if (this.canvas.height < height) this.canvas.height = height;
     gl.viewport(0, 0, width, height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
