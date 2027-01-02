@@ -13,8 +13,6 @@ import java.util.UUID;
 
 @Service
 public class BankAccountService {
-    private static final List<String> TYPES = List.of("CURRENT-ACCOUNT", "SAVING-ACCOUNT");
-
     private CustomerRestClient customerRestClient;
     private BankAccountRepository bankAccountRepository;
 
@@ -42,9 +40,6 @@ public class BankAccountService {
     }
 
     public BankAccount save(BankAccount bankAccount) {
-        check(bankAccount.getType() != null && TYPES.contains(bankAccount.getType()), "type must be one of " + TYPES);
-        check(bankAccount.getCustomerId() != null, "customerId is required");
-        check(Double.isFinite(bankAccount.getBalance()) && bankAccount.getBalance() >= 0, "balance cannot be negative");
         try {
             bankAccount.setId(UUID.randomUUID().toString());
             bankAccount.setCreatedAt(new Date());
@@ -52,9 +47,5 @@ public class BankAccountService {
         } catch (Exception e) {
             throw new RuntimeException(e.getMessage());
         }
-    }
-
-    private void check(boolean valid, String message) {
-        if (!valid) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
     }
 }
