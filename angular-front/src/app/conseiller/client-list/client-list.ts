@@ -1,11 +1,17 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+import { environment } from '../../../environments/environment';
+import { formatAmount } from '../../model/account.model';
+import { CreditRequest } from '../../model/credit.model';
+import { RibbonScene } from '../../services/ribbon-scene';
+
+const STATUS = { PENDING: 'En attente', ACCEPTED: 'Acceptée', REFUSED: 'Refusée' };
 
 @Component({
-  selector: 'app-client-list',
-  imports: [],
-  templateUrl: './client-list.html',
-  styleUrl: './client-list.css',
+  imports: [DatePipe, FormsModule],
+  selector: 'app-credit-list',
+  styleUrl: './credit-list.css',
+  templateUrl: './credit-list.html',
 })
-export class ClientList {
-
-}
