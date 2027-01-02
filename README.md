@@ -132,7 +132,7 @@ export TELEGRAM_TOKEN=...
 | http://localhost:9001/accounts | API comptes (token requis) |
 | http://localhost:9000/h2-console · http://localhost:9001/h2-console | Consoles H2, seulement avec `H2_CONSOLE_ENABLED=true` |
 | http://localhost:9000/swagger-ui.html · http://localhost:9001/swagger-ui.html · http://localhost:9003/swagger-ui.html | Swagger UI |
-| http://localhost:9999/DATA-ANALYTICS-SERVICE/analytics/credits | Statistiques de crédit via la gateway (token requis) |
+| http://localhost:9999/DATA-ANALYTICS-SERVICE/analytics/credits | Statistiques de crédit via la gateway (token de `conseiller1` requis) |
 
 ## 🔐 Connexion et rôles
 
