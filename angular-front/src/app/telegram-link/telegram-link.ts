@@ -9,6 +9,7 @@ import {TelegramCode} from '../model/telegram-code.model';
     DatePipe
   ],
   selector: 'app-telegram-link',
+  styleUrl: './telegram-link.css',
   templateUrl: './telegram-link.html',
 })
 export class TelegramLink {

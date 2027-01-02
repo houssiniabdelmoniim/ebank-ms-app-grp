@@ -12,6 +12,7 @@ const MONTH = new Intl.DateTimeFormat('fr-FR', {month: 'long', year: 'numeric'})
     DatePipe
   ],
   selector: 'app-releves',
+  styleUrl: './releves.css',
   templateUrl: './releves.html',
 })
 export class Releves {

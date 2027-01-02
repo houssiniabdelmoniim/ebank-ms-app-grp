@@ -1,22 +1,24 @@
-<div class="p-3">
-  <h1 class="h4">Lier mon Telegram</h1>
-  <p>Une fois votre compte lié, vous pouvez déposer une demande de crédit depuis Telegram.</p>
+<div class="eb-wrap page">
+  <h1 class="eb-title">Lier mon Telegram</h1>
+  <p class="eb-soft">Une fois votre compte lié, vous pouvez déposer une demande de crédit depuis Telegram.</p>
 
   @if (code(); as current) {
-    <p>Dans une conversation privée avec le bot E-Bank, envoyez ce message :</p>
-    <p class="fs-3 font-monospace user-select-all">/lier {{ current.code }}</p>
-    <p class="text-secondary">
-      Ce code fonctionne une seule fois, jusqu'à {{ current.expiresAt | date: 'HH:mm' }}. Ne le donnez à personne.
-    </p>
+    <div class="eb-tile eb-tile-pale eb-up">
+      <p>Dans une conversation privée avec le bot E-Bank, envoyez ce message :</p>
+      <p class="command user-select-all">/lier {{ current.code }}</p>
+      <p class="eb-soft">
+        Ce code fonctionne une seule fois, jusqu'à {{ current.expiresAt | date: 'HH:mm' }}. Ne le donnez à personne.
+      </p>
+    </div>
   }
   @if (expired()) {
-    <div class="alert alert-warning">Le code a expiré. Demandez-en un nouveau.</div>
+    <p role="alert">Le code a expiré. Demandez-en un nouveau.</p>
   }
   @if (failed()) {
-    <div class="alert alert-danger">Impossible de créer un code. Réessayez dans un instant.</div>
+    <p role="alert">Impossible de créer un code. Réessayez dans un instant.</p>
   }
 
-  <button (click)="createCode()" [disabled]="loading()" class="btn btn-primary" type="button">
+  <button (click)="createCode()" [disabled]="loading()" class="eb-btn eb-btn-main" type="button">
     {{ code() ? 'Obtenir un autre code' : 'Obtenir un code' }}
   </button>
 </div>
