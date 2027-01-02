@@ -210,7 +210,9 @@ Le message à afficher est dans le champ `detail` de la réponse.
 | `credit-requested` | après le dépôt | `PENDING` |
 | `credit-decided` | après la décision | `ACCEPTED` ou `REFUSED` |
 
-Les deux topics ont le même format, décrit dans [Notifications](#-notifications). L'événement part seulement après l'enregistrement en base, avec la référence comme clé et un `eventId` unique. Si Kafka est arrêté, la demande est enregistrée quand même, mais son événement peut être perdu : l'erreur est alors écrite dans les journaux.
+Les deux topics ont le même format, décrit dans [Notifications](#-notifications). L'événement part avec la référence comme clé et un `eventId` unique.
+
+L'événement est d'abord enregistré dans la table `pending_event`, dans la même transaction que la demande. Une tâche l'envoie ensuite à Kafka, chaque seconde, et supprime la ligne quand Kafka confirme la réception. Si Kafka ou `credit-service` s'arrête, l'événement reste dans la table et part au retour des deux, dans le même ordre. Un événement peut être envoyé deux fois après une coupure : `notification-service` reconnaît le doublon à son `eventId`.
 
 ### Liaison Telegram
 
@@ -257,6 +259,7 @@ curl -i $API/credits/me -H "Authorization: Bearer $(token client1)"
 | Décider avec `client1` | 403 |
 | Décider une deuxième fois | 409 |
 | Déposer un montant de 10 | 400, avec le message de la règle |
+| Déposer une demande avec Kafka arrêté, puis relancer Kafka | 201, et l'événement arrive au retour de Kafka |
 
 Les tests se lancent avec `./mvnw test` dans `credit-service` : Kafka y est simulé, Docker n'est pas nécessaire.
 
