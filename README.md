@@ -335,6 +335,7 @@ Les tests des pages se lancent avec `npm test` dans `angular-front`.
 ```json
 { "pending": 0, "accepted": 1, "refused": 0, "averageDelayHours": 3.0 }
 ```
+![Référence](docs/screenshots/analytics.png)
 
 ## 📡 API REST
 
