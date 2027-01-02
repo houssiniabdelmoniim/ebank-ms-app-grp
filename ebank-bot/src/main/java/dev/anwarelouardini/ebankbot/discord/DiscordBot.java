@@ -2,6 +2,7 @@ package dev.anwarelouardini.ebankbot.discord;
 
 import com.zgamelogic.discord.annotations.DiscordController;
 import com.zgamelogic.discord.annotations.DiscordMapping;
+import dev.anwarelouardini.ebankbot.agents.BankUser;
 import dev.anwarelouardini.ebankbot.agents.EbankAIAgent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import org.springframework.ai.chat.prompt.Prompt;
@@ -17,10 +18,9 @@ public class DiscordBot {
 
     @DiscordMapping
     public void perform(MessageReceivedEvent event) {
-        System.out.println(event);
         if(event.getAuthor().isBot()) return;
         String query = event.getMessage().getContentRaw();
-        String response = ebankAIAgent.chat(new Prompt(query), "discord:" + event.getChannel().getId());
+        String response = ebankAIAgent.chat(new Prompt(query), BankUser.unknown("discord:" + event.getChannel().getId()));
         event.getChannel().sendMessage(response).queue();
     }
 }

@@ -123,7 +123,7 @@ export TELEGRAM_TOKEN=...
 | http://localhost:8888/notification-service/default | Configuration reçue par un service |
 | http://localhost:9000/customers | API clients (token requis) |
 | http://localhost:9001/accounts | API comptes (token requis) |
-| http://localhost:9000/h2-console · http://localhost:9001/h2-console | Consoles H2 |
+| http://localhost:9000/h2-console · http://localhost:9001/h2-console | Consoles H2, seulement avec `H2_CONSOLE_ENABLED=true` |
 | http://localhost:9000/swagger-ui.html · http://localhost:9001/swagger-ui.html | Swagger UI |
 | http://localhost:9999/DATA-ANALYTICS-SERVICE/analytics/credits | Statistiques de crédit via la gateway (token requis) |
 
@@ -157,7 +157,7 @@ Ces comptes sont fictifs et réservés à la démonstration locale.
 |---|:--:|:--:|:--:|
 | GET `/customers` et `/customers/{id}` | non | oui | oui |
 | POST `/customers` | non | oui | non |
-| GET `/accounts` et `/accounts/{id}` | oui | oui | oui |
+| GET `/accounts` et `/accounts/{id}` | ses comptes | oui | oui |
 | POST `/accounts` | non | oui | non |
 | POST `/credits` et GET `/credits/me` | oui | non | non |
 | GET `/credits` et PUT `/credits/{ref}/decision` | non | oui | non |
@@ -169,6 +169,10 @@ Ces comptes sont fictifs et réservés à la démonstration locale.
 | `/mcp` | non | non | oui |
 
 Le rôle `SERVICE` est réservé aux appels entre microservices : `ebank-service` obtient son propre token pour lire les clients dans `customer-service`, et `ebank-bot` pour appeler les outils MCP.
+
+- Un client ne voit que ses comptes. Le lien entre son `sub` et son id de client est dans `config-repo/application.properties` (`ebank.customers`).
+- L'assistant suit les mêmes droits : un conseiller dispose de tous les outils, un client seulement de ceux qui lisent ses comptes, avec un id imposé par le serveur. Sur Discord et Telegram, l'identité n'est pas encore vérifiée : le bot n'a donc accès à aucune donnée de la banque.
+- `config-service` répond seulement depuis la machine locale. Pour l'ouvrir, par exemple dans Docker : `CONFIG_SERVER_ADDRESS=0.0.0.0`.
 
 ## 💳 Demandes de crédit
 

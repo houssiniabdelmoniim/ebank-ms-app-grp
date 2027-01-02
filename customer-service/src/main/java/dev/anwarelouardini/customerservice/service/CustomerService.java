@@ -2,7 +2,9 @@ package dev.anwarelouardini.customerservice.service;
 
 import dev.anwarelouardini.customerservice.entities.Customer;
 import dev.anwarelouardini.customerservice.repository.CustomerRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -19,10 +21,12 @@ public class CustomerService {
     }
 
     public Customer findById(Long id) {
-        return customerRepository.findById(id).orElseThrow(() -> new RuntimeException("Customer with id " + id + " not found"));
+        return customerRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer with id " + id + " not found"));
     }
 
     public Customer save(Customer customer) {
+        // Un id reçu dans la requête écraserait un client existant
+        customer.setId(null);
         return customerRepository.save(customer);
     }
 }

@@ -32,19 +32,21 @@
   <div class="eb-wrap eb-bento">
     <section class="eb-tile" aria-label="Liste des comptes">
       <h2>{{ formatAmount(total()) }} sur {{ accounts().length }} {{ accounts().length > 1 ? 'comptes' : 'compte' }}</h2>
-      <div
-        class="eb-tabs"
-        role="group"
-        aria-label="Filtrer par client"
-        [style.--count]="tabs().length"
-        [style.--active]="activeTab()"
-      >
-        @for (tab of tabs(); track tab.id) {
-          <button (click)="showCustomer(tab.id)" [attr.aria-pressed]="$index === activeTab()" type="button">
-            {{ tab.label }}
-          </button>
-        }
-      </div>
+      @if (tabs().length > 2) {
+        <div
+          class="eb-tabs"
+          role="group"
+          aria-label="Filtrer par client"
+          [style.--count]="tabs().length"
+          [style.--active]="activeTab()"
+        >
+          @for (tab of tabs(); track tab.id) {
+            <button (click)="showCustomer(tab.id)" [attr.aria-pressed]="$index === activeTab()" type="button">
+              {{ tab.label }}
+            </button>
+          }
+        </div>
+      }
       <div class="eb-rows" [style.--active]="activeRow()">
         @for (row of accounts(); track row.id) {
           <button

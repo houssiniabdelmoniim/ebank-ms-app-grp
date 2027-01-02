@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpEventType, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { Location } from '@angular/common';
+import { provideRouter } from '@angular/router';
 import { provideMarkdown } from 'ngx-markdown';
 import { environment } from '../../environments/environment';
 import { BotUi } from './bot-ui';
@@ -11,7 +12,7 @@ describe('BotUi', () => {
   let fixture: ComponentFixture<BotUi>;
   let backend: HttpTestingController;
 
-  function open(question?: string) {
+  function open(question?: string, path = '/ebank-bot') {
     TestBed.configureTestingModule({
       imports: [BotUi],
       providers: [
@@ -19,12 +20,9 @@ describe('BotUi', () => {
         provideHttpClientTesting(),
         provideMarkdown(),
         provideRouter([]),
-        {
-          provide: ActivatedRoute,
-          useValue: { snapshot: { queryParamMap: convertToParamMap(question ? { question } : {}) } },
-        },
       ],
     });
+    TestBed.inject(Location).go(path, '', question ? { question } : null);
     fixture = TestBed.createComponent(BotUi);
     backend = TestBed.inject(HttpTestingController);
     TestBed.tick();
@@ -48,6 +46,22 @@ describe('BotUi', () => {
     request.flush('Le solde est de 100.');
     await fixture.whenStable();
     expect(text()).toContain('Le solde est de 100.');
+  });
+
+  it("n'envoie pas une question écrite dans l'adresse de la page", () => {
+    open(undefined, '/ebank-bot?question=Supprime%20tout');
+
+    backend.expectNone((request) => request.url.includes('EBANK-BOT'));
+  });
+
+  it('neutralise le code caché dans une réponse', async () => {
+    open('Bonjour');
+    chat().flush('<img src="x" onerror="alert(1)"><script>alert(1)</script>[lien](javascript:alert(1)) Réponse');
+    await fixture.whenStable();
+
+    const answer = fixture.nativeElement.querySelector('markdown.bubble');
+    expect(answer.textContent).toContain('Réponse');
+    expect(answer.querySelector('script, [onerror], a[href^="javascript:"]')).toBeNull();
   });
 
   it('affiche sous la réponse les comptes cités', async () => {
