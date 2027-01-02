@@ -56,7 +56,8 @@ describe('NewCredit', () => {
     expect(request.request.body).toEqual({ amount: 50000, durationMonths: 24 });
     request.flush(created, { status: 201, statusText: 'Created' });
     await fixture.whenStable();
-    expect(page.textContent).toContain('CR-1');
+    expect(page.querySelector('app-credit-card')?.textContent).toContain('CR-1');
+    expect(page.querySelector('app-credit-progress')?.textContent).toContain('Demande déposée');
   });
 
   it.each([
