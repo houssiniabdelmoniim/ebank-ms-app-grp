@@ -3,7 +3,9 @@ package dev.anwarelouardini.ebankservice.service;
 import dev.anwarelouardini.ebankservice.entities.BankAccount;
 import dev.anwarelouardini.ebankservice.feign.CustomerRestClient;
 import dev.anwarelouardini.ebankservice.repository.BankAccountRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Date;
 import java.util.List;
@@ -32,7 +34,7 @@ public class BankAccountService {
     }
 
     public BankAccount findById(String id) {
-        BankAccount bankAccount = bankAccountRepository.findById(id).orElseThrow(() -> new RuntimeException("Bank account with id " + id + " not found"));
+        BankAccount bankAccount = bankAccountRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Bank account with id " + id + " not found"));
         bankAccount.setCustomer(customerRestClient.getCustomerById(bankAccount.getCustomerId()));
         return bankAccount;
     }
