@@ -16,6 +16,7 @@ import {
 import { RibbonScene } from '../../services/ribbon-scene';
 import { CreditCard } from '../credit-card/credit-card';
 import { CreditField } from '../credit-field/credit-field';
+import { CreditSchedule } from '../credit-schedule/credit-schedule';
 
 const { minAmount, maxAmount, minMonths, maxMonths } = CREDIT_LIMITS;
 
@@ -23,7 +24,7 @@ const { minAmount, maxAmount, minMonths, maxMonths } = CREDIT_LIMITS;
 const START = { amount: 50000, months: 24 };
 
 @Component({
-  imports: [CreditCard, CreditField, FormsModule, RollingAmount, RouterLink],
+  imports: [CreditCard, CreditField, CreditSchedule, FormsModule, RollingAmount, RouterLink],
   selector: 'app-new-credit',
   styleUrl: './new-credit.css',
   templateUrl: './new-credit.html',

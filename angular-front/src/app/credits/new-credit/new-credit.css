@@ -74,3 +74,8 @@ dd {
   font-weight: 550;
   letter-spacing: -0.02em;
 }
+
+.schedule {
+  display: flex;
+  flex-direction: column;
+}

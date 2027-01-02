@@ -96,4 +96,11 @@
       }
     }
   </section>
+
+  @if (payment() && step() !== 'done') {
+    <section class="eb-tile eb-tile-pale schedule" aria-label="Reste à rembourser">
+      <h2>Reste à rembourser</h2>
+      <app-credit-schedule [amount]="amount()!" [months]="months()!" />
+    </section>
+  }
 </div>
