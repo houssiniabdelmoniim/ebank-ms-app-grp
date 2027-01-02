@@ -183,6 +183,17 @@ Le rôle `SERVICE` est réservé aux appels entre microservices : `ebank-service
 - L'assistant suit les mêmes droits : un conseiller dispose de tous les outils, un client seulement de ceux qui lisent ses comptes, avec un id imposé par le serveur. Sur Discord et Telegram, l'identité n'est pas encore vérifiée : le bot n'a donc accès à aucune donnée de la banque.
 - `config-service` répond seulement depuis la machine locale. Pour l'ouvrir, par exemple dans Docker : `CONFIG_SERVER_ADDRESS=0.0.0.0`.
 
+### Pages d'erreur
+
+- **Accès refusé** : le rôle de l'utilisateur ne permet pas d'ouvrir la page. Pour l'essayer, se connecter avec `conseiller1` et ouvrir `/notifications`.
+- **Page introuvable** : l'adresse n'existe pas. Pour l'essayer, ouvrir `/nimporte-quoi`.
+
+| Accès refusé | Page introuvable |
+|:--:|:--:|
+| ![Accès refusé](docs/screenshots/acces-refuse.jpg) | ![Page introuvable](docs/screenshots/page-introuvable.jpg) |
+
+Dans `app.routes.ts`, la route `**` doit rester la dernière, car elle accepte toutes les adresses.
+
 ## 💳 Demandes de crédit
 
 `credit-service` enregistre les demandes de crédit dans sa propre base. Une demande vient du site (canal `ANGULAR`) ou du bot (canal `TELEGRAM`), et les deux canaux passent par les mêmes règles.
