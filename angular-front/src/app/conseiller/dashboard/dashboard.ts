@@ -59,4 +59,7 @@ export class Dashboard {
     return { url: `${environment.gatewayUrl}/DATA-ANALYTICS-SERVICE/analytics/credits`, params };
   });
 
+  constructor() {
+    inject(RibbonScene).use(() => ({ page: 'accounts', palette: 'current' }));
+  }
 }
