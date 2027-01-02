@@ -53,9 +53,7 @@ dd {
   text-align: right;
 }
 
-.eb-bento {
-  grid-template-columns: minmax(0, 1fr);
-}
+
 
 .heading,
 .heading .actions {

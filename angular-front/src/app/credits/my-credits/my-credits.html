@@ -100,5 +100,12 @@
         </div>
       }
     </section>
+
+    @if (selected(); as credit) {
+      <section class="eb-tile eb-tile-pale" aria-label="Suivi de la demande">
+        <h2>Suivi de {{ credit.reference }}</h2>
+        <app-credit-progress [credit]="credit" />
+      </section>
+    }
   </div>
 }
