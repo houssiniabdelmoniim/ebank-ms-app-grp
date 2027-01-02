@@ -1,0 +1,11 @@
+<div class="card-body">
+  <div class="text">
+    <div class="line">
+      <span>{{ name() }}</span>
+    </div>
+    <div>
+      <app-rolling-amount class="amount" [amount]="amount()" />
+      <span>Sur {{ months() }} mois</span>
+    </div>
+  </div>
+</div>
